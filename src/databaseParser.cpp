@@ -14,5 +14,9 @@ uint8_t* getNextImage() {
 
     CURRENT_POS += IMAGE_AREA;
 
+    for (size_t i = 0; i < 784; i++) {
+        image[i] = image[i] / 255;
+    }
+
     return image;
 }

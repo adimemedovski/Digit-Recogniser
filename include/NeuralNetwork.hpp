@@ -1,7 +1,7 @@
-
 #include <random>
 #include <iostream>
-
+#include <cmath>
+#include <numbers>
 
  struct NeuronHidden {    
     std::mt19937 gen;
@@ -35,7 +35,7 @@
         this -> input = input;
         std::random_device rd;
         gen = std::mt19937(rd());
-        dist = std::uniform_real_distribution<float>(0.0, 1.0);
+        dist = std::uniform_real_distribution<float>(0, 1);
         this -> inputSize = inputSize;
         weightedSum = 0;
         this -> id = id;
@@ -66,6 +66,7 @@
         for (size_t i = 0; i < inputSize; i++) {
             weightedSum += weights[i] * input[i];
         }
+
     }
 
     void initWeights() {
@@ -78,6 +79,8 @@
 struct NeuronOuter {
     std::mt19937 gen;
     std::uniform_real_distribution<float> dist;
+
+    double e = std::exp(1.0);
     
     size_t id;
     float* input;
@@ -98,7 +101,7 @@ struct NeuronOuter {
         this -> input = input;
         std::random_device rd;
         gen = std::mt19937(rd());
-        dist = std::uniform_real_distribution<float>(0.0, 1.0);
+        dist = std::uniform_real_distribution<float>(0, 1);
         this -> inputSize = inputSize;
         weightedSum = 0;
         this -> id = id;
@@ -108,13 +111,21 @@ struct NeuronOuter {
         computeWeightedSum();
         activatedSum = 0;
 
+        computeActivatedSumSigmoid(); 
+            
+        
+    }
+
+    void computeActivatedSumSigmoid() {
+        activatedSum = (float) 1.0 / (1.0 + (float) std::exp(-weightedSum));
     }
 
     void computeWeightedSum() {
         for (size_t i = 0; i < inputSize; i++) {
             weightedSum += weights[i] * input[i];
-            std::cout << weightedSum << std::endl;
+            std::cerr << "weighted sum: " << weightedSum  << std::endl;
         }
+        std::cerr << "Final outer weighted sum: " << weightedSum  << std::endl;
     }
 
     void initWeights() {
