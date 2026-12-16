@@ -3,6 +3,7 @@
 #include <fstream>
 #include <iostream>
 
+constexpr size_t MAX_PIXEL_INTENSITY = 255;
 
 struct ImageHeader {
     uint32_t magicNumber;
