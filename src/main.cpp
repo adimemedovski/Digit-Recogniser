@@ -24,14 +24,18 @@ int main(void) {
     Neuron hiddenLayer[10];
 
     for (size_t i = 0; i < 10; i++) {
-        Neuron neuron = Neuron(i, image);
+        Neuron neuron = Neuron(i, image, true);
         hiddenLayer[i] = neuron;
     }
 
     /*
-        We now have 10 neurons in our hidden layer, all receiving
-        the input of the first image.
-
-
+        Our outer layer will also have 10 neurons.
     */    
+
+    Neuron outerLayer[10];
+
+    for (size_t i = 0; i < 10; i++) {
+        Neuron neuron = Neuron(i, image, false);
+        hiddenLayer[i] = neuron;    
 }
+

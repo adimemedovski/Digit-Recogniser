@@ -31,22 +31,41 @@ struct Neuron {
         
     }
 
-    Neuron(size_t id, uint8_t* image) {
-        std::random_device rd;
-        gen = std::mt19937(rd());
-        dist = std::uniform_real_distribution<double>(0.0, 1.0);
+    Neuron(size_t id, uint8_t* image, bool isHidden) {
+        if (isHidden) {
+            std::random_device rd;
+            gen = std::mt19937(rd());
+            dist = std::uniform_real_distribution<double>(0.0, 1.0);
         
-        this -> id = id;
-        this -> image = image;
+            this -> id = id;
+            this -> image = image;
 
-        weights = new float[INPUT_SIZE];
-        initWeights();
-        bias = 0;
+            weights = new float[INPUT_SIZE];
+            initWeights();
+            bias = 0;
 
-        weightedSum = 0;
-        computeWeightedSum();
-        activatedSum = 0;
-        computeActivatedSum();
+            weightedSum = 0;
+            computeWeightedSum();
+            activatedSum = 0;
+            computeActivatedSumReLU();
+        } else {
+            std::random_device rd;
+            gen = std::mt19937(rd());
+            dist = std::uniform_real_distribution<double>(0.0, 1.0);
+        
+            this -> id = id;
+            this -> image = image;
+
+            weights = new float[INPUT_SIZE];
+            initWeights();
+            bias = 0;
+
+            weightedSum = 0;
+            computeWeightedSum();
+            activatedSum = 0;
+            computeActivatedSumLinear();
+            
+        }
     }
 
     /*
@@ -55,12 +74,16 @@ struct Neuron {
         To-Do: Provide a parameter which is a pointer to
         any activation function.
     */
-    void computeActivatedSum() {
+    void computeActivatedSumReLU() {
         if (weightedSum < 0) {
             activatedSum = 0;
         } else {
             activatedSum = weightedSum;
         }
+    }
+
+    void computeActivatedSumLinear() {
+        return;
     }
 
     void computeWeightedSum() {
