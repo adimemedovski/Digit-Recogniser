@@ -1,0 +1,59 @@
+#include <cstdint>
+#include <iostream>
+#include <fstream>
+#include <iostream>
+
+
+struct ImageHeader {
+    uint32_t magicNumber;
+    uint32_t nImages;
+    uint32_t nRows;
+    uint32_t nCols;  
+
+    ImageHeader() {
+        initImageHeader();
+    }
+
+    void initImageHeader() {
+        std::ifstream file("train-images-idx3-ubyte", std::ios::binary);
+
+        if (!file) {
+            std::cerr << "Failed to open file" << std::endl;
+        }
+
+        uint8_t bytes[4];
+        file.read(reinterpret_cast<char*>(bytes), 4);
+
+        magicNumber = (uint32_t (bytes[0]) << 24) |
+                                  (uint32_t (bytes[1]) << 16) |
+                                  (uint32_t (bytes[2]) << 8)  |
+                                  (uint32_t (bytes[3]));
+
+
+        file.read(reinterpret_cast<char*>(bytes), 4);
+
+        nImages = (uint32_t (bytes[0]) << 24) |
+                              (uint32_t (bytes[1]) << 16) |
+                              (uint32_t (bytes[2]) << 8)  |
+                              (uint32_t (bytes[3]));
+
+
+        file.read(reinterpret_cast<char*>(bytes), 4);
+    
+        nRows = (uint32_t (bytes[0]) << 24) |
+                            (uint32_t (bytes[1]) << 16) |
+                            (uint32_t (bytes[2]) << 8)  |
+                            (uint32_t (bytes[3]));
+
+
+        file.read(reinterpret_cast<char*>(bytes), 4);
+    
+        nCols = (uint32_t (bytes[0]) << 24) |
+                            (uint32_t (bytes[1]) << 16) |
+                            (uint32_t (bytes[2]) << 8)  |
+                            (uint32_t (bytes[3]));
+
+    }
+};
+
+uint8_t* getNextImage();
