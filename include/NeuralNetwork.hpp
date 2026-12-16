@@ -123,9 +123,7 @@ struct NeuronOuter {
     void computeWeightedSum() {
         for (size_t i = 0; i < inputSize; i++) {
             weightedSum += weights[i] * input[i];
-            std::cerr << "weighted sum: " << weightedSum  << std::endl;
         }
-        std::cerr << "Final outer weighted sum: " << weightedSum  << std::endl;
     }
 
     void initWeights() {

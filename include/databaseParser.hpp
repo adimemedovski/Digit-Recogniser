@@ -57,4 +57,28 @@ struct ImageHeader {
     }
 };
 
+struct ImageInformation {
+    uint8_t* digitsRaw;      
+    size_t* digits;
+    
+    ImageInformation() {
+        digitsRaw = new uint8_t[60000];
+        digits = new size_t[60000];
+
+        std::ifstream file("train-labels-idx1-ubyte", std::ios::binary);
+
+        if (!file) {
+            std::cerr << "Failed to open file" << std::endl;
+        }
+
+        file.seekg(8, std::ios::beg);
+
+        file.read(reinterpret_cast<char*>(digitsRaw), 60000);
+
+        for (size_t i = 0; i < 60000; i++) {
+            digits[i] = static_cast<int>(digitsRaw[i]);
+        }
+    }
+};
+
 uint8_t* getNextImage();

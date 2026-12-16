@@ -7,9 +7,22 @@
         of which will be receiving 784 inputs of intensities.
 */
 
+float LossMSE(size_t correctDigit, float* predictions) {
+    size_t expectedOutput[10] = {0};
+    expectedOutput[correctDigit] = 1;
+
+    float loss = 0;
+
+    for (size_t i = 0; i < 10; i++) {
+        loss += std::pow(expectedOutput[i] - predictions[i], 2);
+    }
+
+    return loss;
+}
 
 int main(void) {
     ImageHeader imageHeader = ImageHeader();
+    ImageInformation imageInformation = ImageInformation();
 
     /*
         Goal for today: We will feed one image into the neural network.
@@ -46,11 +59,16 @@ int main(void) {
         }
     }
 
+    float predictions[10];
     /*
         Now we have our first prediction vector.
     */
     for (size_t i = 0; i < 10; i++) {
-        std::cout << outerLayer[i].activatedSum << std::endl;
+        predictions[i] = outerLayer[i].activatedSum;
+        std::cout << predictions[i] << std::endl;
     }
+
+    float loss = LossMSE(4, predictions);
+    std::cerr << "loss is: " << loss << std::endl;
 }
 
