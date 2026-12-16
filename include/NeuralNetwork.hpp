@@ -3,14 +3,12 @@
 #include <iostream>
 
 
-constexpr size_t INPUT_SIZE = 784;
-
-struct Neuron {    
+ struct NeuronHidden {    
     std::mt19937 gen;
-    std::uniform_real_distribution<double> dist;
+    std::uniform_real_distribution<float> dist;
     
     size_t id;
-    uint8_t* image;
+    uint8_t* input;
     /*
         One way to initialise the weights, is to just
         randomly assign a number from 0 to 784 for each
@@ -27,45 +25,27 @@ struct Neuron {
     float weightedSum;
     float activatedSum;
 
-    Neuron() {
+    size_t inputSize;
+
+    NeuronHidden() {
         
     }
 
-    Neuron(size_t id, uint8_t* image, bool isHidden) {
-        if (isHidden) {
-            std::random_device rd;
-            gen = std::mt19937(rd());
-            dist = std::uniform_real_distribution<double>(0.0, 1.0);
-        
-            this -> id = id;
-            this -> image = image;
+    NeuronHidden(size_t id, uint8_t* input, size_t inputSize) {
+        this -> input = input;
+        std::random_device rd;
+        gen = std::mt19937(rd());
+        dist = std::uniform_real_distribution<float>(0.0, 1.0);
+        this -> inputSize = inputSize;
+        weightedSum = 0;
+        this -> id = id;
+        weights = new float[inputSize];
+        initWeights();
+        bias = 0;
+        computeWeightedSum();
+        activatedSum = 0;
 
-            weights = new float[INPUT_SIZE];
-            initWeights();
-            bias = 0;
-
-            weightedSum = 0;
-            computeWeightedSum();
-            activatedSum = 0;
-            computeActivatedSumReLU();
-        } else {
-            std::random_device rd;
-            gen = std::mt19937(rd());
-            dist = std::uniform_real_distribution<double>(0.0, 1.0);
-        
-            this -> id = id;
-            this -> image = image;
-
-            weights = new float[INPUT_SIZE];
-            initWeights();
-            bias = 0;
-
-            weightedSum = 0;
-            computeWeightedSum();
-            activatedSum = 0;
-            computeActivatedSumLinear();
-            
-        }
+        computeActivatedSumReLU();
     }
 
     /*
@@ -82,21 +62,63 @@ struct Neuron {
         }
     }
 
-    void computeActivatedSumLinear() {
-        return;
-    }
-
     void computeWeightedSum() {
-        for (size_t i = 0; i < INPUT_SIZE; i++) {
-            weightedSum += weights[i] * image[i];
+        for (size_t i = 0; i < inputSize; i++) {
+            weightedSum += weights[i] * input[i];
         }
     }
 
-    /*
-        To-Do: Add true randomistion.
-    */
     void initWeights() {
-        for (size_t i = 0; i < 784; i++) {
+        for (size_t i = 0; i < inputSize; i++) {
+            weights[i] = dist(gen);
+        }        
+    }
+};
+
+struct NeuronOuter {
+    std::mt19937 gen;
+    std::uniform_real_distribution<float> dist;
+    
+    size_t id;
+    float* input;
+
+    float* weights; // There will be 784 weights.
+    float bias;
+
+    float weightedSum;
+    float activatedSum;
+
+    size_t inputSize;
+
+    NeuronOuter() {
+        
+    }
+
+    NeuronOuter(size_t id, float* input, size_t inputSize) {
+        this -> input = input;
+        std::random_device rd;
+        gen = std::mt19937(rd());
+        dist = std::uniform_real_distribution<float>(0.0, 1.0);
+        this -> inputSize = inputSize;
+        weightedSum = 0;
+        this -> id = id;
+        weights = new float[inputSize];
+        initWeights();
+        bias = 0;
+        computeWeightedSum();
+        activatedSum = 0;
+
+    }
+
+    void computeWeightedSum() {
+        for (size_t i = 0; i < inputSize; i++) {
+            weightedSum += weights[i] * input[i];
+            std::cout << weightedSum << std::endl;
+        }
+    }
+
+    void initWeights() {
+        for (size_t i = 0; i < inputSize; i++) {
             weights[i] = dist(gen);
         }        
     }

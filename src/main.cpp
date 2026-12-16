@@ -21,10 +21,10 @@ int main(void) {
     */
 
 
-    Neuron hiddenLayer[10];
+    NeuronHidden hiddenLayer[10];
 
     for (size_t i = 0; i < 10; i++) {
-        Neuron neuron = Neuron(i, image, true);
+        NeuronHidden neuron = NeuronHidden(i, image, 784);
         hiddenLayer[i] = neuron;
     }
 
@@ -32,10 +32,25 @@ int main(void) {
         Our outer layer will also have 10 neurons.
     */    
 
-    Neuron outerLayer[10];
+    float outerLayerInput[10];
+    for (size_t i = 0; i < 10; i++) {
+        outerLayerInput[i] = hiddenLayer[i].activatedSum;
+    }
+
+    NeuronOuter outerLayer[10];
 
     for (size_t i = 0; i < 10; i++) {
-        Neuron neuron = Neuron(i, image, false);
-        hiddenLayer[i] = neuron;    
+        for (size_t j = 0; j < 10; j++) {
+            NeuronOuter neuron = NeuronOuter(i, outerLayerInput, 10);
+            outerLayer[i] = neuron;    
+        }
+    }
+
+    /*
+        Now we have our first prediction vector.
+    */
+    for (size_t i = 0; i < 10; i++) {
+        std::cout << outerLayer[i].activatedSum << std::endl;
+    }
 }
 
