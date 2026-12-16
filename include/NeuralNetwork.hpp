@@ -1,7 +1,5 @@
 #include <random>
-#include <iostream>
 #include <cmath>
-#include <numbers>
 
  struct NeuronHidden {    
     std::mt19937 gen;
@@ -85,7 +83,7 @@ struct NeuronOuter {
     size_t id;
     float* input;
 
-    float* weights; // There will be 784 weights.
+    float* weights; 
     float bias;
 
     float weightedSum;

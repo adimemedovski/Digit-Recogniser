@@ -65,10 +65,40 @@ int main(void) {
     */
     for (size_t i = 0; i < 10; i++) {
         predictions[i] = outerLayer[i].activatedSum;
-        std::cout << predictions[i] << std::endl;
     }
 
     float loss = LossMSE(4, predictions);
-    std::cerr << "loss is: " << loss << std::endl;
+
+    /*
+        Now we begin back propagation.
+    */
+    
+    float weightMatrixHiddenLayer[784 * 10] = {0}; // 10 rows and 784 columns.
+    for (size_t row = 0; row < 10; row++) {
+        for (size_t column = 0; column < 784; column++) {
+            weightMatrixHiddenLayer[row * 784 + column] =
+                hiddenLayer[row].weights[column];
+        }
+    }
+
+    float biasMatrixHiddenLayer[10] = {0};         // 10 columns.
+    for (size_t i = 0; i < 10; i++) {
+        biasMatrixHiddenLayer[i] = hiddenLayer[i].bias;
+    }
+
+    float weightMatrixOuterLayer[10 * 10]; // 10 rows and 10 columns.
+    for (size_t row = 0; row < 10; row++) {
+        for (size_t column = 0; column < 10; column++) {
+            weightMatrixOuterLayer[row * 10 + column] =
+                outerLayer[row].weights[column];            
+        }
+    }
+
+    float biasMatrixOuterLayer[10] = {0};         // 10 columns.
+    for (size_t i = 0; i < 10; i++) {
+        biasMatrixOuterLayer[i] = outerLayer[i].bias;
+    }
+
+    
 }
 
