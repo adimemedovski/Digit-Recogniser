@@ -1,8 +1,14 @@
+
+#include <random>
 #include <iostream>
+
 
 constexpr size_t INPUT_SIZE = 784;
 
 struct Neuron {    
+    std::mt19937 gen;
+    std::uniform_real_distribution<double> dist;
+    
     size_t id;
     uint8_t* image;
     /*
@@ -26,6 +32,10 @@ struct Neuron {
     }
 
     Neuron(size_t id, uint8_t* image) {
+        std::random_device rd;
+        gen = std::mt19937(rd());
+        dist = std::uniform_real_distribution<double>(0.0, 1.0);
+        
         this -> id = id;
         this -> image = image;
 
@@ -63,15 +73,8 @@ struct Neuron {
         To-Do: Add true randomistion.
     */
     void initWeights() {
-        size_t element = 0;
-        
         for (size_t i = 0; i < 784; i++) {
-            if (element % 70 == 0) {
-                element = 0;
-            }
-
-            weights[i] = element;
-            element++;
+            weights[i] = dist(gen);
         }        
     }
 };
