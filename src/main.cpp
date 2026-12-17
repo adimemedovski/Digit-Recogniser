@@ -1,6 +1,7 @@
 #include "databaseParser.hpp"
 #include "NeuralNetwork.hpp"
 
+
 /*
     The Neural Network Architecture:
         - We will have one hidden layer with 10 neurons, each
@@ -10,7 +11,8 @@
 float LossMSE(size_t correctDigit, float* predictions) {
     size_t expectedOutput[10] = {0};
     expectedOutput[correctDigit] = 1;
-
+  
+  
     float loss = 0;
 
     for (size_t i = 0; i < 10; i++) {
@@ -20,31 +22,27 @@ float LossMSE(size_t correctDigit, float* predictions) {
     return loss;
 }
 
-int main(void) {
-    ImageHeader imageHeader = ImageHeader();
+int main(void) { ImageHeader imageHeader = ImageHeader();
     ImageInformation imageInformation = ImageInformation();
 
     /*
         Goal for today: We will feed one image into the neural network.
     */
-    uint8_t *image   = getNextImage();
+    uint8_t *x1   = getNextImage();
 
     /*
         We will have 10 neurons.
     */
-
-
     NeuronHidden hiddenLayer[10];
 
     for (size_t i = 0; i < 10; i++) {
-        NeuronHidden neuron = NeuronHidden(i, image, 784);
+        NeuronHidden neuron = NeuronHidden(i, x1, 784);
         hiddenLayer[i] = neuron;
     }
 
     /*
         Our outer layer will also have 10 neurons.
     */    
-
     float outerLayerInput[10];
     for (size_t i = 0; i < 10; i++) {
         outerLayerInput[i] = hiddenLayer[i].activatedSum;
@@ -58,8 +56,8 @@ int main(void) {
             outerLayer[i] = neuron;    
         }
     }
-
     float predictions[10];
+
     /*
         Now we have our first prediction vector.
     */
@@ -73,30 +71,46 @@ int main(void) {
         Now we begin back propagation.
     */
     
-    float weightMatrixHiddenLayer[784 * 10] = {0}; // 10 rows and 784 columns.
+    float w1[784 * 10] = {0}; // 10 rows and 784 columns.
+    float b1[10] = {0};         // 10 columns.
+    float z1[10] = {0};
+    float a1[10] = {0};
+    
+    float w2[10 * 10]; // 10 rows and 10 columns.
+    float b2[10] = {0};         // 10 columns.
+    float z2[10] = {0};
+    float a2[10] = {0};
+    
     for (size_t row = 0; row < 10; row++) {
         for (size_t column = 0; column < 784; column++) {
-            weightMatrixHiddenLayer[row * 784 + column] =
+            w1[row * 784 + column] =
                 hiddenLayer[row].weights[column];
         }
     }
 
-    float biasMatrixHiddenLayer[10] = {0};         // 10 columns.
     for (size_t i = 0; i < 10; i++) {
-        biasMatrixHiddenLayer[i] = hiddenLayer[i].bias;
+        b1[i] = hiddenLayer[i].bias;
     }
 
-    float weightMatrixOuterLayer[10 * 10]; // 10 rows and 10 columns.
     for (size_t row = 0; row < 10; row++) {
         for (size_t column = 0; column < 10; column++) {
-            weightMatrixOuterLayer[row * 10 + column] =
+            w2[row * 10 + column] =
                 outerLayer[row].weights[column];            
         }
     }
 
-    float biasMatrixOuterLayer[10] = {0};         // 10 columns.
     for (size_t i = 0; i < 10; i++) {
-        biasMatrixOuterLayer[i] = outerLayer[i].bias;
+        b2[i] = outerLayer[i].bias;
+    }
+
+    for (size_t i = 0; i < 10; i++) {
+        z1[i] = hiddenLayer[i].weightedSum;
+        a1[i] = hiddenLayer[i].activatedSum;
+    }
+
+    for (size_t i = 0; i < 10; i++) {
+        z2[i] = outerLayer[i].weightedSum;
+        a2[i] = outerLayer[i].activatedSum;
     }
 
     

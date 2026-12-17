@@ -1,0 +1,12 @@
+I need to finish implementing back propagation.
+
+To do so, I need to develop a matrix/vector library containing operations of the following taste:
+	- Hadamard operation;
+	- Outer product;
+	- Matrix multiplication;
+	- Tensor contraction.
+
+I also need to implement the following data structures:
+	- Tensors;
+	- Matrices;
+	- Vectors.

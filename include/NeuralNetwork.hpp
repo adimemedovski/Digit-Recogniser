@@ -4,7 +4,7 @@
  struct NeuronHidden {    
     std::mt19937 gen;
     std::uniform_real_distribution<float> dist;
-    
+  
     size_t id;
     uint8_t* input;
     /*
@@ -92,7 +92,7 @@ struct NeuronOuter {
     size_t inputSize;
 
     NeuronOuter() {
-        
+
     }
 
     NeuronOuter(size_t id, float* input, size_t inputSize) {
