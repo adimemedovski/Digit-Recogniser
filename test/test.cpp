@@ -93,6 +93,30 @@ void testSubtractMatrices() {
     }
 }
 
+void testGetEntry() {
+    float matrixA[9] = {4, 5, 6, 2, 1, 3, 5, 5, 2};
+    Matrix A = Matrix(3, 3, matrixA);
+
+    size_t expected[2] = {1, 0};
+    size_t* result = getEntry(A, 3);
+    
+    for (size_t i = 0; i < 2; i++) {
+        assert(expected[i] == result[i]);
+    }
+}
+
+void testTranspose() {
+    float matrixA[4] = {2, 1, 3, 4};
+    Matrix A = Matrix(2, 2, matrixA);
+
+    float expected[4] = {2, 3, 1, 4};
+    Matrix result = transpose(A);    
+
+    for (size_t i = 0; i < A.size; i++) {
+        assert(expected[i] == result.matrix[i]);
+    }
+}
+
 int main(void) {
     testHadamardProduct();
     testMatrixMultiplication();
@@ -100,6 +124,8 @@ int main(void) {
     testOuterProduct();
     testAddMatrices();
     testSubtractMatrices();
+    testGetEntry();
+    testTranspose();
     
     return 1;
 }

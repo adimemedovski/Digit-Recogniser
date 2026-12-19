@@ -7,7 +7,8 @@ To do so, I need to develop a matrix/vector library containing operations of the
 	- Tensor contraction;
 	- Dot product (Done);
 	- Matrix subtraction and addition (Done);
-	- Vector subtraction and addition (Done).
+	- Vector subtraction and addition (Done);
+	- Transpose of a matrix.
 
 I also need to implement the following data structures:
 	- Tensors;

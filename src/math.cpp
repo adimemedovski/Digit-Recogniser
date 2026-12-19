@@ -106,3 +106,40 @@ Matrix subtractMatrices(Matrix A, Matrix B) {
 
     return result;
 }
+
+/*
+    Returns an array of size two, where
+    the 0th index represents the row number,
+    and the 1th index represents the column
+    number.
+
+    Come back to optimise this, as we shouldnt
+    be allocating this much to the heap.
+
+    It seems redundant and like a waste of memory.
+    We also have to deal with freeing this memory later
+    if we stick to this strategy.
+*/
+size_t* getEntry(Matrix A, size_t index) {
+    size_t* result = new size_t[2] {0};
+
+    size_t row    = (index) /  A.columns;
+    size_t column = (index) % A.columns;
+
+    result[0] = row;
+    result[1] = column;
+
+    return result;
+}
+
+Matrix transpose(Matrix A) {
+    float* resultMatrix = new float[A.size] {0};
+    Matrix result = Matrix(A.columns, A.rows, resultMatrix);
+
+    for (size_t i = 0; i < A.size; i++) {
+        size_t* entry = getEntry(A, i);        
+        resultMatrix[entry[1] * result.columns + entry[0]] = A.matrix[i];
+    }
+
+    return result;
+}

@@ -47,3 +47,7 @@ Matrix outerProduct(Matrix A, Matrix B);
 Matrix addMatrices(Matrix A, Matrix B);
 
 Matrix subtractMatrices(Matrix A, Matrix B);
+
+Matrix transpose(Matrix A);
+
+size_t* getEntry(Matrix A, size_t index);
