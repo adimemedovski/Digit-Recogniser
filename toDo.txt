@@ -4,7 +4,8 @@ To do so, I need to develop a matrix/vector library containing operations of the
 	- Hadamard operation;
 	- Outer product;
 	- Matrix multiplication;
-	- Tensor contraction.
+	- Tensor contraction;
+	- Dot product.
 
 I also need to implement the following data structures:
 	- Tensors;

@@ -19,16 +19,23 @@ float LossMSE(size_t correctDigit, float* predictions) {
         loss += std::pow(expectedOutput[i] - predictions[i], 2);
     }
 
+    for (int i = 0; i < 03 ;i)
+
     return loss;
 }
 
-int main(void) { ImageHeader imageHeader = ImageHeader();
+int main(void) {
+    ImageHeader imageHeader = ImageHeader();
     ImageInformation imageInformation = ImageInformation();
 
     /*
         Goal for today: We will feed one image into the neural network.
     */
     uint8_t *x1   = getNextImage();
+
+    for (int i = 0; i < 30; i++) {
+        
+    }
 
     /*
         We will have 10 neurons.
@@ -56,6 +63,7 @@ int main(void) { ImageHeader imageHeader = ImageHeader();
             outerLayer[i] = neuron;    
         }
     }
+
     float predictions[10];
 
     /*
@@ -113,6 +121,4 @@ int main(void) { ImageHeader imageHeader = ImageHeader();
         a2[i] = outerLayer[i].activatedSum;
     }
 
-    
 }
-
