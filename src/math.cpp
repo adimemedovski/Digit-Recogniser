@@ -78,3 +78,31 @@ Matrix outerProduct(Matrix A, Matrix B) {
     result.matrix = resultMatrix;
     return result;
 }
+
+Matrix addMatrices(Matrix A, Matrix B) {
+    assert(A.rows    == B.rows);
+    assert(A.columns == B.columns);
+
+    float* resultMatrix = new float[A.rows * A.columns];    
+    Matrix result = Matrix(A.rows, A.columns, resultMatrix);
+    
+    for (size_t i = 0; i < A.size; i++) {
+        resultMatrix[i] = A.matrix[i] + B.matrix[i];
+    }
+
+    return result;
+}
+
+Matrix subtractMatrices(Matrix A, Matrix B) {
+    assert(A.rows    == B.rows);
+    assert(A.columns == B.columns);
+
+    float* resultMatrix = new float[A.rows * A.columns];    
+    Matrix result = Matrix(A.rows, A.columns, resultMatrix);
+    
+    for (size_t i = 0; i < A.size; i++) {
+        resultMatrix[i] = A.matrix[i] - B.matrix[i];
+    }
+
+    return result;
+}

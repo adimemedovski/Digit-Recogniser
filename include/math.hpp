@@ -43,3 +43,7 @@ Matrix matrixMultiplication(Matrix A, Matrix B);
 float dotProduct(Vector A, Vector B);
 
 Matrix outerProduct(Matrix A, Matrix B);
+
+Matrix addMatrices(Matrix A, Matrix B);
+
+Matrix subtractMatrices(Matrix A, Matrix B);

@@ -8,11 +8,9 @@ void testHadamardProduct() {
 
     Matrix resultA = Matrix(1, 5, matrixA);
     Matrix resultB = Matrix(1, 5, matrixB);
-
     
     Matrix result = hadamardProduct(resultA, resultB);
     float expected[5] = {2, 4, 6, 8, 10};
-
 
     for (size_t i = 0; i < 5; i++) {
         assert(result.matrix[i] == expected[i]);
@@ -65,11 +63,43 @@ void testOuterProduct() {
     }
 }
 
+void testAddMatrices() {
+    float matrixA[4] = {2, 1, 3, 4};
+    float matrixB[4] = {1, 2, 1, 1};
+
+    Matrix A = Matrix(2, 2, matrixA);
+    Matrix B = Matrix(2, 2, matrixB);
+
+    Matrix result = addMatrices(A, B);
+    float expected[4] = {3, 3, 4, 5};
+
+    for (size_t i = 0; i < A.size; i++) {
+        assert(result.matrix[i] == expected[i]);
+    }
+}
+
+void testSubtractMatrices() {
+    float matrixA[4] = {2, 1, 3, 4};
+    float matrixB[4] = {1, 2, 1, 1};
+
+    Matrix A = Matrix(2, 2, matrixA);
+    Matrix B = Matrix(2, 2, matrixB);
+
+    Matrix result = subtractMatrices(A, B);
+    float expected[4] = {1, -1, 2, 3};
+
+    for (size_t i = 0; i < A.size; i++) {
+        assert(result.matrix[i] == expected[i]);
+    }
+}
+
 int main(void) {
     testHadamardProduct();
     testMatrixMultiplication();
     testDotProduct();
     testOuterProduct();
+    testAddMatrices();
+    testSubtractMatrices();
     
     return 1;
 }
