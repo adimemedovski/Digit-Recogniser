@@ -139,6 +139,18 @@ Matrix transpose(Matrix A) {
     for (size_t i = 0; i < A.size; i++) {
         size_t* entry = getEntry(A, i);        
         resultMatrix[entry[1] * result.columns + entry[0]] = A.matrix[i];
+        delete entry;
+    }
+
+    return result;
+}
+
+Matrix diagonal(Vector A) {
+    float* resultMatrix = new float[A.size * A.size] {0};
+    Matrix result = Matrix(A.size, A.size, resultMatrix);
+
+    for (size_t i = 0; i < A.size; i++) {
+        resultMatrix[i * result.columns + i] = A.elements[i];
     }
 
     return result;

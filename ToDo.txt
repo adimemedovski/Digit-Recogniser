@@ -1,16 +1,17 @@
 I need to finish implementing back propagation.
 
 To do so, I need to develop a matrix/vector library containing operations of the following taste:
-	- Hadamard operation (Done);
-	- Outer product (Done);
-	- Matrix multiplication (Done);
+	- Hadamard operation              (Done);
+	- Outer product                   (Done);
+	- Matrix multiplication           (Done);
 	- Tensor contraction;
-	- Dot product (Done);
+	- Dot product                     (Done);
 	- Matrix subtraction and addition (Done);
 	- Vector subtraction and addition (Done);
-	- Transpose of a matrix.
+	- Transpose of a matrix           (Done);
+	- Diagonal function of a vector.
 
 I also need to implement the following data structures:
 	- Tensors;
-	- Matrices;
-	- Vectors.
+	- Matrices                        (Done);
+	- Vectors                         (Done).

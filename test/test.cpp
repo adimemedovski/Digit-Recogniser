@@ -117,6 +117,21 @@ void testTranspose() {
     }
 }
 
+void testDiagonal() {
+    float elements[4] = {2, 1, 3, 4};
+    Vector vector = Vector(elements, 4);
+
+    Matrix result = diagonal(vector);
+    assert(result.columns == 4);
+    assert(result.rows    == 4);
+
+    float expected[16] = {2, 0, 0, 0, 0, 1, 0, 0, 0, 0, 3, 0, 0, 0, 0, 4};
+
+    for (size_t i = 0; i < result.size; i++) {
+        assert(result.matrix[i] == expected[i]);
+    }
+}
+
 int main(void) {
     testHadamardProduct();
     testMatrixMultiplication();
@@ -126,6 +141,7 @@ int main(void) {
     testSubtractMatrices();
     testGetEntry();
     testTranspose();
+    testDiagonal();
     
     return 1;
 }

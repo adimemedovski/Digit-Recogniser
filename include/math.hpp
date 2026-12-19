@@ -51,3 +51,5 @@ Matrix subtractMatrices(Matrix A, Matrix B);
 Matrix transpose(Matrix A);
 
 size_t* getEntry(Matrix A, size_t index);
+
+Matrix diagonal(Vector A);
