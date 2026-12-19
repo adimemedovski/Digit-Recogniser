@@ -1,4 +1,4 @@
-#include "Math.hpp"
+#include "math.hpp"
 #include <assert.h>
 #include <iostream>
 
@@ -55,4 +55,20 @@ float dotProduct(Vector A, Vector B) {
     }
 
     return result;
+}
+
+/*
+    The result matrix will have B.size columns
+    and A.size rows.
+*/
+Matrix outerProduct(Matrix A, Matrix B) {
+    Matrix result = Matrix(A.size, B.size, nullptr);
+    float* resultMatrix = new float[result.size];
+
+    for (size_t row = 0; row < result.rows; row++) {
+        for (size_t column = 0; row < result.columns; column++) {
+                      
+        }
+    }
+
 }

@@ -1,4 +1,4 @@
-#include "Math.hpp"
+#include "math.hpp"
 #include <assert.h>
 #include <iostream>
 

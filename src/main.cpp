@@ -1,5 +1,5 @@
 #include "databaseParser.hpp"
-#include "NeuralNetwork.hpp"
+#include "neuralNetwork.hpp"
 
 
 /*

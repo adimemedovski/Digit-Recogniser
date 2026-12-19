@@ -41,3 +41,5 @@ Matrix hadamardProduct(Matrix A, Matrix B);
 Matrix matrixMultiplication(Matrix A, Matrix B);
 
 float dotProduct(Vector A, Vector B);
+
+Matrix outerProduct(Matrix A, Matrix B);

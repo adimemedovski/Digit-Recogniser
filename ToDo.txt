@@ -5,7 +5,9 @@ To do so, I need to develop a matrix/vector library containing operations of the
 	- Outer product;
 	- Matrix multiplication (Done);
 	- Tensor contraction;
-	- Dot product.
+	- Dot product (Done);
+	- Matrix subtraction and addition;
+	- Vector subtraction and addition.
 
 I also need to implement the following data structures:
 	- Tensors;
