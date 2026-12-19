@@ -60,15 +60,21 @@ float dotProduct(Vector A, Vector B) {
 /*
     The result matrix will have B.size columns
     and A.size rows.
+
+    2 3 1  2 1 1 
+    8 3 2  8 3 2 
+    8 2 3  8 2 1 
 */
 Matrix outerProduct(Matrix A, Matrix B) {
     Matrix result = Matrix(A.size, B.size, nullptr);
-    float* resultMatrix = new float[result.size];
+    float* resultMatrix = new float[result.size] {0};
 
-    for (size_t row = 0; row < result.rows; row++) {
-        for (size_t column = 0; row < result.columns; column++) {
-                      
+    for (size_t i = 0; i < A.size; i++) {
+        for (size_t j = 0; j < B.size; j++) {
+            resultMatrix[i * result.columns + j] = A.matrix[i] * B.matrix[j];           
         }
     }
 
+    result.matrix = resultMatrix;
+    return result;
 }

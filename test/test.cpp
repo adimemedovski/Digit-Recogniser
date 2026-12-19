@@ -47,10 +47,29 @@ void testDotProduct() {
     assert(expected == result);
 }
 
+void testOuterProduct() {
+    float matrixA[4] = {2, 1, 3, 4};
+    float matrixB[4] = {1, 2, 1, 1};
+
+    Matrix A = Matrix(2, 2, matrixA);
+    Matrix B = Matrix(2, 2, matrixB);
+
+    Matrix result = outerProduct(A, B);
+    float expected[16] = {2, 4, 2, 2, 1, 2, 1, 1, 3, 6, 3, 3, 4, 8, 4, 4};
+    
+    assert(result.columns = B.size);
+    assert(result.rows = A.size);
+
+    for (size_t i = 0; i < result.size; i++) {
+        assert(expected[i] == result.matrix[i]);
+    }
+}
+
 int main(void) {
     testHadamardProduct();
     testMatrixMultiplication();
     testDotProduct();
+    testOuterProduct();
     
     return 1;
 }
