@@ -1,9 +1,9 @@
 I need to finish implementing back propagation.
 
 To do so, I need to develop a matrix/vector library containing operations of the following taste:
-	- Hadamard operation;
+	- Hadamard operation (Done);
 	- Outer product;
-	- Matrix multiplication;
+	- Matrix multiplication (Done);
 	- Tensor contraction;
 	- Dot product.
 

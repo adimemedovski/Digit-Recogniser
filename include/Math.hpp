@@ -21,6 +21,23 @@ struct Matrix {
     }
 };
 
+struct Vector {
+    float* elements;
+    size_t size;  
+
+    Vector(size_t size) {
+        this -> size = size;
+        elements = new float[size];
+    }
+
+    Vector(float* elements, size_t size) {
+        this -> elements = elements;
+        this -> size = size;
+    }
+};
+
 Matrix hadamardProduct(Matrix A, Matrix B);
 
 Matrix matrixMultiplication(Matrix A, Matrix B);
+
+float dotProduct(Vector A, Vector B);

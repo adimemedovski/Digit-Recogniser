@@ -34,9 +34,23 @@ void testMatrixMultiplication() {
     }
 }
 
+void testDotProduct() {
+    float elementsA[4] = {1, 2, 3, 4};
+    Vector A = Vector(elementsA, 4);
+
+    float elementsB[3] = {2, 2, 2};
+    Vector B = Vector(elementsB, 3);
+
+    float expected = 12;
+    float result = dotProduct(A, B);
+
+    assert(expected == result);
+}
+
 int main(void) {
     testHadamardProduct();
     testMatrixMultiplication();
+    testDotProduct();
     
     return 1;
 }

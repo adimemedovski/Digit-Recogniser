@@ -44,12 +44,15 @@ Matrix matrixMultiplication(Matrix A, Matrix B) {
 
     result.matrix = matrixResult;
 
-    /*
-        Note: This may cause an error in testing.
+    return result;
+}
 
-        Look to this if an error occurs.
-    */
-    // delete[] matrixResult;
+float dotProduct(Vector A, Vector B) {
+    float result = 0;
+    
+    for (size_t i = 0; i < std::min(A.size, B.size); i++) {
+        result += A.elements[i] * B.elements[i];
+    }
 
     return result;
 }
