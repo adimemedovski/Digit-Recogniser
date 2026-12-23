@@ -9,9 +9,43 @@ To do so, I need to develop a matrix/vector library containing operations of the
 	- Matrix subtraction and addition (Done);
 	- Vector subtraction and addition (Done);
 	- Transpose of a matrix           (Done);
-	- Diagonal function of a vector.
+	- Diagonal function of a vector   (Done).
 
 I also need to implement the following data structures:
 	- Tensors;
 	- Matrices                        (Done);
 	- Vectors                         (Done).
+
+Additional tasks:
+	- Store all the images from the MNIST dataset inside of an array.
+
+Now that most of the mathematical functionality has been implemented,
+we can begin rewriting the main file. This means utilising our mathematical functions.
+
+After this, work on minimising memory leaks.
+
+Issue:
+	- I encountered a problem with the equation for the partial
+	derivative of the loss function with respect to the weights for
+	layer two. The equation says that I need to perform the hadamard
+	product with a diagonal matrix and a vector. However, this is strictly
+	not possible, as the hadamard product requires both vectors/matrices
+	to have the same dimensionality.
+	- For today, I will focus on cleaning up the main file, and adding
+	some functionality which makes it easier to work with these mathematical
+	operations.
+
+Goals:
+	- Eventually we want to have a sort of loop, which iterates through each
+	image in the dataset and trains the neural network so it attains better
+	parameters (weights and biases).
+	- We should design around this vision.
+
+Notes about the anatomy of the MNIST dataset:
+	- 70,000 total images -- 60,000 being the training set,
+	and 10,000 being the testing set.
+	- Each image has dimensions of 28 * 28 (784 pixels total per image).
+	- Color format is 8-bit grayscale (values from 0 for black to 255 for white).
+	- So storing an image in an uint8_t array, is essentially the same
+	as storing the intensity values of each pixel row by row.
+	- 

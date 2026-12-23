@@ -57,14 +57,6 @@ float dotProduct(Vector A, Vector B) {
     return result;
 }
 
-/*
-    The result matrix will have B.size columns
-    and A.size rows.
-
-    2 3 1  2 1 1 
-    8 3 2  8 3 2 
-    8 2 3  8 2 1 
-*/
 Matrix outerProduct(Matrix A, Matrix B) {
     Matrix result = Matrix(A.size, B.size, nullptr);
     float* resultMatrix = new float[result.size] {0};

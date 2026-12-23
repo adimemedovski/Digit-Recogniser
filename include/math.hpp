@@ -19,11 +19,22 @@ struct Matrix {
         this -> size    = rows * columns;
         this -> matrix  = matrix;
     }
+
+    Matrix(size_t rows, size_t columns) {
+        this -> rows    = rows;
+        this -> columns = columns;
+        this -> size    = rows * columns;
+        matrix = new float[rows * columns];
+    }
 };
 
 struct Vector {
     float* elements;
     size_t size;  
+
+    Vector() {
+        
+    }
 
     Vector(size_t size) {
         this -> size = size;

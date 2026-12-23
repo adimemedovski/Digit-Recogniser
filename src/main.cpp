@@ -1,6 +1,6 @@
 #include "databaseParser.hpp"
 #include "neuralNetwork.hpp"
-
+#include "math.hpp"
 
 /*
     The Neural Network Architecture:
@@ -28,24 +28,11 @@ int main(void) {
     ImageHeader imageHeader = ImageHeader();
     ImageInformation imageInformation = ImageInformation();
 
-    /*
-        Goal for today: We will feed one image into the neural network.
-    */
     uint8_t *x1   = getNextImage();
-
-    for (int i = 0; i < 30; i++) {
-        
-    }
 
     /*
         We will have 10 neurons.
     */
-    NeuronHidden hiddenLayer[10];
-
-    for (size_t i = 0; i < 10; i++) {
-        NeuronHidden neuron = NeuronHidden(i, x1, 784);
-        hiddenLayer[i] = neuron;
-    }
 
     /*
         Our outer layer will also have 10 neurons.
@@ -78,47 +65,64 @@ int main(void) {
     /*
         Now we begin back propagation.
     */
+
+    Matrix w1 = Matrix(10, 784);
+    Vector b1 = Vector(10);    
+    Vector z1 = Vector(10);
+    Vector a1 = Vector(10);
     
-    float w1[784 * 10] = {0}; // 10 rows and 784 columns.
-    float b1[10] = {0};         // 10 columns.
-    float z1[10] = {0};
-    float a1[10] = {0};
-    
-    float w2[10 * 10]; // 10 rows and 10 columns.
-    float b2[10] = {0};         // 10 columns.
-    float z2[10] = {0};
-    float a2[10] = {0};
+    Matrix w2 = Matrix(10, 10);
+    Vector b2 = Vector(10);
+    Vector z2 = Vector(10);
+    Vector a2 = Vector(10);
     
     for (size_t row = 0; row < 10; row++) {
         for (size_t column = 0; column < 784; column++) {
-            w1[row * 784 + column] =
+            w1.matrix[row * 784 + column] =
                 hiddenLayer[row].weights[column];
+            
         }
     }
 
     for (size_t i = 0; i < 10; i++) {
-        b1[i] = hiddenLayer[i].bias;
+        b1.elements[i] = hiddenLayer[i].bias;
     }
 
     for (size_t row = 0; row < 10; row++) {
         for (size_t column = 0; column < 10; column++) {
-            w2[row * 10 + column] =
+            w2.matrix[row * 10 + column] =
                 outerLayer[row].weights[column];            
         }
     }
 
     for (size_t i = 0; i < 10; i++) {
-        b2[i] = outerLayer[i].bias;
+        b2.elements[i] = outerLayer[i].bias;
     }
 
     for (size_t i = 0; i < 10; i++) {
-        z1[i] = hiddenLayer[i].weightedSum;
-        a1[i] = hiddenLayer[i].activatedSum;
+        z1.elements[i] = hiddenLayer[i].weightedSum;
+        a1.elements[i] = hiddenLayer[i].activatedSum;
     }
 
     for (size_t i = 0; i < 10; i++) {
-        z2[i] = outerLayer[i].weightedSum;
-        a2[i] = outerLayer[i].activatedSum;
+        z2.elements[i] = outerLayer[i].weightedSum;
+        a2.elements[i] = outerLayer[i].activatedSum;
+    }
+
+    /*
+        This is the training loop.
+    */
+
+    NeuronHidden* hiddenLayer = feedImageToHiddenLayer(x1);
+    Vector A1
+
+    while (!noImagesLeft()) {
+        uint8_t* x1 = getNextImage();
+
+        NeuronHidden* hiddenLayer
+       
+
+
     }
 
 }

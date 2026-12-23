@@ -82,3 +82,5 @@ struct ImageInformation {
 };
 
 uint8_t* getNextImage();
+
+bool noImagesLeft();

@@ -1,5 +1,9 @@
 #include <random>
 #include <cmath>
+#include "math.hpp"
+
+constexpr size_t NEURONS_HIDDEN_LAYER = 10;
+constexpr size_t NEURONS_OUTER_LAYER  = 10;
 
  struct NeuronHidden {    
     std::mt19937 gen;
@@ -17,11 +21,11 @@
         to reflect its digit. The prior is what we will implement
         for now though.
     */
-    float* weights; // There will be 784 weights.
-    float bias;
+    Matrix* weights; // There will be 784 weights.
+    Vector bias;
 
-    float weightedSum;
-    float activatedSum;
+    Vector weightedSum;
+    Vector activatedSum;
 
     size_t inputSize;
 
@@ -34,6 +38,7 @@
         std::random_device rd;
         gen = std::mt19937(rd());
         dist = std::uniform_real_distribution<float>(0, 1);
+
         this -> inputSize = inputSize;
         weightedSum = 0;
         this -> id = id;
@@ -64,7 +69,6 @@
         for (size_t i = 0; i < inputSize; i++) {
             weightedSum += weights[i] * input[i];
         }
-
     }
 
     void initWeights() {
@@ -83,11 +87,11 @@ struct NeuronOuter {
     size_t id;
     float* input;
 
-    float* weights; 
-    float bias;
+    Matrix weights; 
+    Vector bias;
 
-    float weightedSum;
-    float activatedSum;
+    Vector weightedSum;
+    Vector activatedSum;
 
     size_t inputSize;
 
@@ -110,8 +114,6 @@ struct NeuronOuter {
         activatedSum = 0;
 
         computeActivatedSumSigmoid(); 
-            
-        
     }
 
     void computeActivatedSumSigmoid() {
@@ -130,3 +132,11 @@ struct NeuronOuter {
         }        
     }
 };
+
+/*
+    Return an array containing the neurons of the hidden
+    layer.
+*/
+NeuronHidden* feedImageToHiddenLayer(uint8_t* x1);
+
+NeuronOuter* feedA1ToOuterLayer(float* a1);
