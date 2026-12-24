@@ -24,7 +24,7 @@ struct Matrix {
         this -> rows    = rows;
         this -> columns = columns;
         this -> size    = rows * columns;
-        matrix = new float[rows * columns];
+        matrix = new float[rows * columns]{0};
     }
 };
 
@@ -38,7 +38,7 @@ struct Vector {
 
     Vector(size_t size) {
         this -> size = size;
-        elements = new float[size];
+        elements = new float[size] {0};
     }
 
     Vector(float* elements, size_t size) {
@@ -64,3 +64,7 @@ Matrix transpose(Matrix A);
 size_t* getEntry(Matrix A, size_t index);
 
 Matrix diagonal(Vector A);
+
+Matrix applyReLUtoWeightedSumMatrix(Matrix A);
+
+Matrix applySigmoidToWeightedSumMatrix(Matrix A);

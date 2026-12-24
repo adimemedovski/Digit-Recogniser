@@ -132,6 +132,22 @@ void testDiagonal() {
     }
 }
 
+void testingWeightedBatchCalculation() {
+    float elementsOne[3] = {1, 3, 4};
+    Matrix x = Matrix(1, 3, elementsOne);
+
+    float elementsTwo[9] = {1, 3, 4, 2, 4, 1, 3, 4, 7};
+    Matrix w = Matrix(3, 3);
+    w.matrix = elementsTwo;
+
+    Matrix result = matrixMultiplication(x, w);
+
+    for (size_t i = 0; i < 3; i++) {
+        std::cout << result.matrix[i] << std::endl;
+    } 
+
+}
+
 int main(void) {
     testHadamardProduct();
     testMatrixMultiplication();
@@ -142,6 +158,7 @@ int main(void) {
     testGetEntry();
     testTranspose();
     testDiagonal();
+    testingWeightedBatchCalculation();
     
     return 1;
 }

@@ -1,142 +1,116 @@
 #include <random>
-#include <cmath>
 #include "math.hpp"
 
 constexpr size_t NEURONS_HIDDEN_LAYER = 10;
 constexpr size_t NEURONS_OUTER_LAYER  = 10;
+constexpr size_t HIDDEN_LAYER_INPUT_SIZE = 784;
+constexpr size_t OUTER_LAYER_INPUT_SIZE = 10;
 
- struct NeuronHidden {    
+struct HiddenLayer {
     std::mt19937 gen;
     std::uniform_real_distribution<float> dist;
-  
-    size_t id;
-    uint8_t* input;
+
+    Matrix input;           // 784 x 1
+
     /*
-        One way to initialise the weights, is to just
-        randomly assign a number from 0 to 784 for each
-        entry in the matrix. We do this for all neurons.
+        Each row in the weights matrix corresponds
+        to a neuron.
 
-        Another approach would be to have each neuron
-        sort of look for certain digits, and init the weights
-        to reflect its digit. The prior is what we will implement
-        for now though.
+        So, row 1 represents neuron 1; row 2 represents
+        neuron 2, and so on.
+
+        The same idea applies to the bias matrix.
+
+        Note: I represent the input and bias structures as matrices,
+        as in a practical sense although they are vectors, they can be
+        depicted as matrices with one row.
     */
-    Matrix* weights; // There will be 784 weights.
-    Vector bias;
+    Matrix weights;         // 10 x 784
+    Matrix bias;            // 10 x 1
 
-    Vector weightedSum;
-    Vector activatedSum;
+    Matrix weightedSums;    // 10 x 1
+    Matrix activatedValues; // 10 x 1
 
-    size_t inputSize;
-
-    NeuronHidden() {
+    HiddenLayer() {
         
     }
 
-    NeuronHidden(size_t id, uint8_t* input, size_t inputSize) {
-        this -> input = input;
+    HiddenLayer(uint8_t* input) {
         std::random_device rd;
         gen = std::mt19937(rd());
         dist = std::uniform_real_distribution<float>(0, 1);
 
-        this -> inputSize = inputSize;
-        weightedSum = 0;
-        this -> id = id;
-        weights = new float[inputSize];
-        initWeights();
-        bias = 0;
-        computeWeightedSum();
-        activatedSum = 0;
+        Matrix inputMatrix = Matrix(HIDDEN_LAYER_INPUT_SIZE, 1);        
+        inputMatrix.matrix = (float*) input;
+        this -> input = inputMatrix;
 
-        computeActivatedSumReLU();
+        initHiddenLayer();
     }
 
     /*
-        For now we will use the ReLU activation function.
-
-        To-Do: Provide a parameter which is a pointer to
-        any activation function.
+        Randomise weights and biases, and compute
+        weighted sums alongside activated values.
     */
-    void computeActivatedSumReLU() {
-        if (weightedSum < 0) {
-            activatedSum = 0;
-        } else {
-            activatedSum = weightedSum;
-        }
-    }
+    void initHiddenLayer() {
+        weights = Matrix(NEURONS_HIDDEN_LAYER, HIDDEN_LAYER_INPUT_SIZE);
+        bias    = Matrix(NEURONS_HIDDEN_LAYER, 1);
 
-    void computeWeightedSum() {
-        for (size_t i = 0; i < inputSize; i++) {
-            weightedSum += weights[i] * input[i];
+        for (size_t i = 0; i < weights.size; i++) {
+            weights.matrix[i] = dist(gen);
         }
-    }
 
-    void initWeights() {
-        for (size_t i = 0; i < inputSize; i++) {
-            weights[i] = dist(gen);
-        }        
+        for (size_t i = 0; i < bias.size; i++) {
+            bias.matrix[i]    = dist(gen);
+        }
+
+        weightedSums    = matrixMultiplication(input, transpose(weights));
+        activatedValues = applyReLUtoWeightedSumMatrix(weightedSums);
     }
 };
 
-struct NeuronOuter {
+
+struct OuterLayer {
     std::mt19937 gen;
     std::uniform_real_distribution<float> dist;
 
-    double e = std::exp(1.0);
-    
-    size_t id;
-    float* input;
+    Matrix input;           // 10 x 1  
+    Matrix weights;         // 10 x 10
+    Matrix bias;            // 10 x 1
 
-    Matrix weights; 
-    Vector bias;
+    Matrix weightedSums;    // 10 x 1
+    Matrix activatedValues; // 10 x 1
 
-    Vector weightedSum;
-    Vector activatedSum;
+    HiddenLayer hiddenLayer;
 
-    size_t inputSize;
-
-    NeuronOuter() {
-
+    OuterLayer() {
+        
     }
-
-    NeuronOuter(size_t id, float* input, size_t inputSize) {
-        this -> input = input;
+    
+    OuterLayer(HiddenLayer hiddenLayer) {
         std::random_device rd;
         gen = std::mt19937(rd());
         dist = std::uniform_real_distribution<float>(0, 1);
-        this -> inputSize = inputSize;
-        weightedSum = 0;
-        this -> id = id;
-        weights = new float[inputSize];
-        initWeights();
-        bias = 0;
-        computeWeightedSum();
-        activatedSum = 0;
 
-        computeActivatedSumSigmoid(); 
+        this -> hiddenLayer = hiddenLayer;
+        this -> input = hiddenLayer.activatedValues;
+
+        initOuterLayer();        
     }
 
-    void computeActivatedSumSigmoid() {
-        activatedSum = (float) 1.0 / (1.0 + (float) std::exp(-weightedSum));
-    }
+    void initOuterLayer() {
+        weights = Matrix(NEURONS_OUTER_LAYER, OUTER_LAYER_INPUT_SIZE);
+        bias = Matrix(NEURONS_OUTER_LAYER, 1);
 
-    void computeWeightedSum() {
-        for (size_t i = 0; i < inputSize; i++) {
-            weightedSum += weights[i] * input[i];
+        for (size_t i = 0; i < weights.size; i++) {
+            weights.matrix[i] = dist(gen);
         }
-    }
 
-    void initWeights() {
-        for (size_t i = 0; i < inputSize; i++) {
-            weights[i] = dist(gen);
-        }        
+        for (size_t i = 0; i < bias.size; i++) {
+            bias.matrix[i] = dist(gen);
+        }
+
+        weightedSums    = matrixMultiplication(input, transpose(weights));
+        activatedValues = applySigmoidToWeightedSumMatrix(weightedSums); 
     }
 };
 
-/*
-    Return an array containing the neurons of the hidden
-    layer.
-*/
-NeuronHidden* feedImageToHiddenLayer(uint8_t* x1);
-
-NeuronOuter* feedA1ToOuterLayer(float* a1);

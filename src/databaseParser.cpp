@@ -22,6 +22,10 @@ uint8_t* getNextImage() {
     uint8_t *image = new uint8_t[IMAGE_AREA];
 
     std::ifstream file("train-images-idx3-ubyte", std::ios::binary);
+
+    if (!file) {
+        std::cerr << "Failed to open file while in getNextImage()" << std::endl;
+    }
     file.seekg(CURRENT_POS, std::ios::beg);
 
     file.read(reinterpret_cast<char*>(image), 784);     

@@ -1,6 +1,8 @@
+#include <cmath>
 #include "math.hpp"
 #include <assert.h>
 #include <iostream>
+
 
 Matrix hadamardProduct(Matrix A, Matrix B) {
     assert(A.rows    == B.rows);
@@ -17,8 +19,12 @@ Matrix hadamardProduct(Matrix A, Matrix B) {
     return result;
 }
 
+/*
+    We need to test whether we can multiply a matrix with another
+    matrix which is js really a vector.
+*/
 Matrix matrixMultiplication(Matrix A, Matrix B) {
-    assert(A.columns == B.rows);
+     assert(A.columns == B.rows);
 
     size_t resultRows    = A.rows;
     size_t resultColumns = B.columns;
@@ -146,4 +152,26 @@ Matrix diagonal(Vector A) {
     }
 
     return result;
+}
+
+Matrix applyReLUtoWeightedSumMatrix(Matrix A) {
+    Matrix result = Matrix(A.rows, A.columns);
+    
+    for (size_t i = 0; i < A.size; i++) {
+        if (A.matrix[i] < 0) {
+            result.matrix[i] = 0;        
+        } else {
+            result.matrix[i] = A.matrix[i];
+        }
+    }
+
+    return result;
+}
+
+Matrix applySigmoidToWeightedSumMatrix(Matrix A) {
+    Matrix result = Matrix(A.size, 1);
+
+    for (size_t i = 0; i < A.size; i++) {
+        result.matrix[i] = (float) 1.0 / (1.0 + (float) std::exp(-A.matrix[i]));
+    }
 }

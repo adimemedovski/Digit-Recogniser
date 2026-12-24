@@ -16,10 +16,13 @@ struct ImageHeader {
     }
 
     void initImageHeader() {
+        /*
+            This file is failing to open for some reason.
+        */
         std::ifstream file("train-images-idx3-ubyte", std::ios::binary);
 
         if (!file) {
-            std::cerr << "Failed to open file" << std::endl;
+            std::cerr << "Failed to open file while calling constructor for ImageHeader()" << std::endl;
         }
 
         uint8_t bytes[4];
@@ -68,7 +71,7 @@ struct ImageInformation {
         std::ifstream file("train-labels-idx1-ubyte", std::ios::binary);
 
         if (!file) {
-            std::cerr << "Failed to open file" << std::endl;
+            std::cerr << "Failed to open file while calling constructor for ImageInformation()" << std::endl;
         }
 
         file.seekg(8, std::ios::beg);
