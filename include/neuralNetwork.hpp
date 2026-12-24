@@ -1,6 +1,7 @@
 #include <random>
 #include "math.hpp"
 #include <iostream>
+#include <vector>
 
 constexpr size_t NEURONS_HIDDEN_LAYER = 10;
 constexpr size_t NEURONS_OUTER_LAYER  = 10;
@@ -68,7 +69,6 @@ struct HiddenLayer {
         activatedValues = applyReLUtoWeightedSumMatrix(weightedSums);
     }
 };
-
 
 struct OuterLayer {
     std::mt19937 gen;

@@ -177,3 +177,15 @@ Matrix applySigmoidToWeightedSumMatrix(Matrix A) {
 
     return result;
 }
+
+float sigmoidFunction(float x) {
+    
+}
+
+Matrix applyDerivativeReLUWeightedSum(Matrix A) {
+    Matrix result = Matrix(A.size, 1);
+
+    for (size_t i = 0; i < A.size; i++) {
+        result.matrix[i] = 
+    }
+}

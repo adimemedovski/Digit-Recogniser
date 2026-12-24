@@ -29,24 +29,15 @@ int main(void) {
     uint8_t *x1 = getNextImage();
 
     HiddenLayer hiddenLayer = HiddenLayer(x1);
+    OuterLayer  outerLayer  = OuterLayer(hiddenLayer);
 
-    for (size_t i = 0; i < hiddenLayer.weights.size; i++) {
-        std::cout << "Hidden Layer weights: " << hiddenLayer.weights.matrix[i] << std::endl;
+    /*
+        This will be the training loop.
+    */
+    while (!noImagesLeft()) {
+        uint8_t *x1 = getNextImage();
+
+        
+        
     }
-
-    for (size_t i = 0; i < hiddenLayer.bias.size; i++) {
-        std::cout << "Hidden Layer bias: " << hiddenLayer.weights.matrix[i] << std::endl;
-    }
-
-    OuterLayer outerLayer = OuterLayer(hiddenLayer);
-
-    for (size_t i = 0; i < outerLayer.weights.size; i++) {
-        std::cout << "Outer Layer weights: " << outerLayer.weights.matrix[i] << std::endl;
-    }
-
-    for (size_t i = 0; i < outerLayer.bias.size; i++) {
-        std::cout << "Outer Layer bias: " << outerLayer.weights.matrix[i] << std::endl;
-    }
-
-    
 }

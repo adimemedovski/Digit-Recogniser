@@ -68,3 +68,7 @@ Matrix diagonal(Vector A);
 Matrix applyReLUtoWeightedSumMatrix(Matrix A);
 
 Matrix applySigmoidToWeightedSumMatrix(Matrix A);
+
+float sigmoidFunction(float x);
+
+Matrix applyDerivativeReLUWeightedSum(Matrix A);
