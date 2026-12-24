@@ -1,5 +1,6 @@
 #include <random>
 #include "math.hpp"
+#include <iostream>
 
 constexpr size_t NEURONS_HIDDEN_LAYER = 10;
 constexpr size_t NEURONS_OUTER_LAYER  = 10;
@@ -63,7 +64,7 @@ struct HiddenLayer {
             bias.matrix[i]    = dist(gen);
         }
 
-        weightedSums    = matrixMultiplication(input, transpose(weights));
+        weightedSums    = matrixMultiplication(weights, input);
         activatedValues = applyReLUtoWeightedSumMatrix(weightedSums);
     }
 };
@@ -109,7 +110,7 @@ struct OuterLayer {
             bias.matrix[i] = dist(gen);
         }
 
-        weightedSums    = matrixMultiplication(input, transpose(weights));
+        weightedSums    = matrixMultiplication(weights, input);
         activatedValues = applySigmoidToWeightedSumMatrix(weightedSums); 
     }
 };

@@ -2,6 +2,8 @@
 #include <iostream>
 #include <fstream>
 #include <iostream>
+#include <cstring>
+#include <cerrno>
 
 constexpr size_t MAX_PIXEL_INTENSITY = 255;
 
@@ -19,10 +21,10 @@ struct ImageHeader {
         /*
             This file is failing to open for some reason.
         */
-        std::ifstream file("train-images-idx3-ubyte", std::ios::binary);
+        std::ifstream file("trainingData/train-images-idx3-ubyte", std::ios::binary);
 
         if (!file) {
-            std::cerr << "Failed to open file while calling constructor for ImageHeader()" << std::endl;
+            std::cerr << "Failed to open file while calling constructor for ImageHeader()" << std::strerror(errno) << std::endl;
         }
 
         uint8_t bytes[4];
@@ -68,7 +70,7 @@ struct ImageInformation {
         digitsRaw = new uint8_t[60000];
         digits = new size_t[60000];
 
-        std::ifstream file("train-labels-idx1-ubyte", std::ios::binary);
+        std::ifstream file("trainingData/train-labels-idx1-ubyte", std::ios::binary);
 
         if (!file) {
             std::cerr << "Failed to open file while calling constructor for ImageInformation()" << std::endl;

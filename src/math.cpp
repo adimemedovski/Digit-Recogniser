@@ -174,4 +174,6 @@ Matrix applySigmoidToWeightedSumMatrix(Matrix A) {
     for (size_t i = 0; i < A.size; i++) {
         result.matrix[i] = (float) 1.0 / (1.0 + (float) std::exp(-A.matrix[i]));
     }
+
+    return result;
 }
