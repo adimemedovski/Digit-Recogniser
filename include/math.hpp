@@ -24,7 +24,7 @@ struct Matrix {
         this -> rows    = rows;
         this -> columns = columns;
         this -> size    = rows * columns;
-        matrix = new float[rows * columns]{0};
+        matrix = new float[rows * columns]{0.0f};
     }
 };
 
@@ -75,3 +75,4 @@ Matrix applyDerivativeSigmoidWeightedSum(Matrix A);
 
 Matrix applyDerivativeReLUWeightedSum(Matrix A);
 
+Matrix squareEntries(Matrix A);

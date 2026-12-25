@@ -31,26 +31,33 @@ int main(void) {
     HiddenLayer hiddenLayer = HiddenLayer(x1);
     OuterLayer  outerLayer  = OuterLayer(hiddenLayer);
 
-    Matrix prediction = Matrix(1, 10);
+    Matrix prediction = Matrix(10, 1);
     prediction.matrix[imageInformation.digits[0] - 1] = 1;   
 
+
     outerLayer.backPropagation(prediction, hiddenLayer.activatedValues);
+
     hiddenLayer.backPropagation(prediction, outerLayer.weights, outerLayer.activatedValues, outerLayer.weightedSums, outerLayer.dldb2);
 
-    for (size_t i = 0; i < hiddenLayer.weights.size; i++) {
-        std::cout << "Hidden Layer dldw1: " << hiddenLayer.dldw1.matrix[i] << std::endl;
+    /*
+        The hidden layers dldw1 entries are the only issue right now.
+
+        Theyre printing 0's.
+    */
+    for (size_t i = 0; i < hiddenLayer.dldw1.size; i++) {
+         std::cout << "Hidden Layer dldw1: " << hiddenLayer.dldw1.matrix[i] << std::endl;
     }
 
     for (size_t i = 0; i < hiddenLayer.bias.size; i++) {
-        std::cout << "Hidden Layer dldb1: " << hiddenLayer.dldb1.matrix[i] << std::endl;
+         //std::cout << "Hidden Layer dldb1: " << hiddenLayer.dldb1.matrix[i] << std::endl;
     }
 
     for (size_t i = 0; i < outerLayer.weights.size; i++) {
-        std::cout << "Outer Layer dldw2: " << outerLayer.dldw2.matrix[i] << std::endl;
+        // std::cout << "Outer Layer dldw2: " << outerLayer.dldw2.matrix[i] << std::endl;
     }
 
     for (size_t i = 0; i < outerLayer.bias.size; i++) {
-        std::cout << "Outer Layer dldb2: " << outerLayer.dldb2.matrix[i] << std::endl;
+         //std::cout << "Outer Layer dldb2: " << outerLayer.dldb2.matrix[i] << std::endl;
     }
 
     

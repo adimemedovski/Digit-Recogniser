@@ -24,7 +24,7 @@ Matrix hadamardProduct(Matrix A, Matrix B) {
     matrix which is js really a vector.
 */
 Matrix matrixMultiplication(Matrix A, Matrix B) {
-     assert(A.columns == B.rows);
+    assert(A.columns == B.rows);
 
     size_t resultRows    = A.rows;
     size_t resultColumns = B.columns;
@@ -38,10 +38,10 @@ Matrix matrixMultiplication(Matrix A, Matrix B) {
 
     for (size_t i = 0; i < A.rows; i++) {
         for (size_t j = 0; j < B.columns; j++) {
-            size_t sum = 0;
+            float sum = 0;
 
             for (size_t k = 0; k < A.columns; k++) {
-                sum += A.matrix[i * A.columns + k] * B.matrix[k * B.columns + j];
+                sum += (float) A.matrix[i * A.columns + k] * (float) B.matrix[k * B.columns + j];
             }
 
             matrixResult[i * result.columns + j] = sum;
@@ -69,7 +69,12 @@ Matrix outerProduct(Matrix A, Matrix B) {
 
     for (size_t i = 0; i < A.size; i++) {
         for (size_t j = 0; j < B.size; j++) {
-            resultMatrix[i * result.columns + j] = A.matrix[i] * B.matrix[j];           
+            /*
+                Why when I call A.matrix[i] and B.matrix[j] I get 0's?
+            */
+            resultMatrix[i * result.columns + j] = (float) A.matrix[i] * (float) B.matrix[j];           
+            //std::cerr << "A[i]" << A.matrix[i] << std::endl;
+            //std::cerr << "B[j]" << B.matrix[i] << std::endl;
         }
     }
 
@@ -99,7 +104,7 @@ Matrix subtractMatrices(Matrix A, Matrix B) {
     Matrix result = Matrix(A.rows, A.columns, resultMatrix);
     
     for (size_t i = 0; i < A.size; i++) {
-        resultMatrix[i] = A.matrix[i] - B.matrix[i];
+        resultMatrix[i] = (float) A.matrix[i] - (float) B.matrix[i];
     }
 
     return result;
@@ -159,7 +164,7 @@ Matrix applyReLUtoWeightedSumMatrix(Matrix A) {
     
     for (size_t i = 0; i < A.size; i++) {
         if (A.matrix[i] < 0) {
-            result.matrix[i] = 0;        
+            result.matrix[i] = (float) 0.0;        
         } else {
             result.matrix[i] = A.matrix[i];
         }
@@ -186,7 +191,7 @@ Matrix applyDerivativeSigmoidWeightedSum(Matrix A) {
     Matrix result = Matrix(A.size, 1);
 
     for (size_t i = 0; i < A.size; i++) {
-        result.matrix[i] = sigmoidFunction(A.matrix[i]) * (1 - sigmoidFunction(A.matrix[i]));
+        result.matrix[i] = (float) sigmoidFunction(A.matrix[i]) * (float) (1.0 - sigmoidFunction(A.matrix[i]));
     }
 
     return result;
@@ -199,10 +204,20 @@ Matrix applyDerivativeReLUWeightedSum(Matrix A) {
 
     for (size_t i = 0; i < A.size; i++) {
         if (A.matrix[i] > 0) {
-            result.matrix[i] = 1;
+            result.matrix[i] = (float) 1.0;
         } else {
-            result.matrix[i] = 0;
+            result.matrix[i] = (float) 0.0;
         }
+    }
+
+    return result;
+}
+
+Matrix squareEntries(Matrix A) {
+    Matrix result = Matrix(A.rows, A.columns);
+
+    for (size_t i = 0; i < A.size; i++) {
+        result.matrix[i] = A.matrix[1] * A.matrix[i];
     }
 
     return result;
