@@ -33,6 +33,9 @@ struct HiddenLayer {
     Matrix weightedSums;    // 10 x 1
     Matrix activatedValues; // 10 x 1
 
+    Matrix dldw1;
+    Matrix dldb1;
+
     HiddenLayer() {
         
     }
@@ -68,6 +71,21 @@ struct HiddenLayer {
         weightedSums    = matrixMultiplication(weights, input);
         activatedValues = applyReLUtoWeightedSumMatrix(weightedSums);
     }
+
+    void backPropagation(Matrix prediction, Matrix W2, Matrix A2, Matrix Z2, Matrix dldb2) {
+        dldw1 = matrixMultiplication(transpose(W2), subtractMatrices(A2, prediction));
+        dldw1 = hadamardProduct(dldw1, applySigmoidToWeightedSumMatrix(Z2));
+        dldw1 = hadamardProduct(dldw1, applyReLUtoWeightedSumMatrix(weightedSums));
+        dldw1 = outerProduct(dldw1, input);
+
+        for (size_t i = 0; i < dldw1.size; i++) {
+            dldw1.matrix[i] = dldw1.matrix[i] * (2.0 / dldw1.size);
+        }
+
+        dldb1 = matrixMultiplication(transpose(W2), dldb2);
+        dldb1 = hadamardProduct(dldb1, applySigmoidToWeightedSumMatrix(weightedSums));      
+    }
+
 };
 
 struct OuterLayer {
@@ -82,7 +100,9 @@ struct OuterLayer {
     Matrix activatedValues; // 10 x 1
 
     HiddenLayer hiddenLayer;
-
+    Matrix dldw2;
+    Matrix dldb2;
+    
     OuterLayer() {
         
     }
@@ -112,6 +132,21 @@ struct OuterLayer {
 
         weightedSums    = matrixMultiplication(weights, input);
         activatedValues = applySigmoidToWeightedSumMatrix(weightedSums); 
+    }
+
+    void backPropagation(Matrix prediction, Matrix A1) {
+        dldw2 = outerProduct(hadamardProduct(activatedValues, applyDerivativeSigmoidWeightedSum(weightedSums)), A1);
+
+        for (size_t i = 0; i < dldw2.size; i++) {
+            dldw2.matrix[i] = (2.0 / weights.size) * dldw2.matrix[i];
+        }
+
+        dldb2 = hadamardProduct(subtractMatrices(activatedValues, prediction), applyDerivativeSigmoidWeightedSum(weightedSums));
+
+        for (size_t i = 0; i < dldb2.size; i++) {
+            dldb2.matrix[i] = (2.0 / weights.size) * dldb2.matrix[i];
+        }
+
     }
 };
 

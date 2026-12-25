@@ -179,13 +179,31 @@ Matrix applySigmoidToWeightedSumMatrix(Matrix A) {
 }
 
 float sigmoidFunction(float x) {
-    
+    return (float) 1.0 / (1.0 + (float) std::exp(-x));    
 }
+
+Matrix applyDerivativeSigmoidWeightedSum(Matrix A) {
+    Matrix result = Matrix(A.size, 1);
+
+    for (size_t i = 0; i < A.size; i++) {
+        result.matrix[i] = sigmoidFunction(A.matrix[i]) * (1 - sigmoidFunction(A.matrix[i]));
+    }
+
+    return result;
+}
+
+
 
 Matrix applyDerivativeReLUWeightedSum(Matrix A) {
     Matrix result = Matrix(A.size, 1);
 
     for (size_t i = 0; i < A.size; i++) {
-        result.matrix[i] = 
+        if (A.matrix[i] > 0) {
+            result.matrix[i] = 1;
+        } else {
+            result.matrix[i] = 0;
+        }
     }
+
+    return result;
 }

@@ -71,4 +71,7 @@ Matrix applySigmoidToWeightedSumMatrix(Matrix A);
 
 float sigmoidFunction(float x);
 
+Matrix applyDerivativeSigmoidWeightedSum(Matrix A);
+
 Matrix applyDerivativeReLUWeightedSum(Matrix A);
+
