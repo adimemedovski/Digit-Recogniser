@@ -41,7 +41,8 @@ Matrix matrixMultiplication(Matrix A, Matrix B) {
             float sum = 0;
 
             for (size_t k = 0; k < A.columns; k++) {
-                sum += (double) A.matrix[i * A.columns + k] * (double) B.matrix[k * B.columns + j];
+                sum += static_cast<double>(A.matrix[i * A.columns + k]) *
+                       static_cast<double>(B.matrix[k * B.columns + j]);
             }
 
             matrixResult[i * result.columns + j] = sum;
@@ -177,7 +178,7 @@ Matrix applySigmoidToWeightedSumMatrix(Matrix A) {
     Matrix result = Matrix(A.size, 1);
 
     for (size_t i = 0; i < A.size; i++) {
-        result.matrix[i] = (double) 1.0 / (1.0 + (double) std::exp(-A.matrix[i]));
+        result.matrix[i] =  (double) (1.0 / (1.0 + std::exp(-A.matrix[i])));
     }
 
     return result;

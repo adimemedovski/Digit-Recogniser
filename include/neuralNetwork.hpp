@@ -2,6 +2,7 @@
 #include "math.hpp"
 #include <iostream>
 #include <vector>
+#include <cmath>
 
 constexpr size_t NEURONS_HIDDEN_LAYER = 10;
 constexpr size_t NEURONS_OUTER_LAYER  = 10;
@@ -53,12 +54,14 @@ struct HiddenLayer {
     HiddenLayer(double* input) {
         std::random_device rd;
         gen = std::mt19937(rd());
-        dist = std::uniform_real_distribution<float>(1, 100);
-
+        dist = std::uniform_real_distribution<float>(-std::sqrt((double) 6.0 / 784.0), std::sqrt((double) 6.0 / 784.0));
         Matrix inputMatrix = Matrix(HIDDEN_LAYER_INPUT_SIZE, 1);        
 
         for (size_t i = 0; i < 784; i++) {
             inputMatrix.matrix[i] = static_cast<double>(input[i]);
+            if (inputMatrix.matrix[i] != 0) {
+              //  std::cerr << "Input: " << inputMatrix.matrix[i] << std::endl;
+            }
         }
 
         this -> input = inputMatrix;
@@ -85,6 +88,10 @@ struct HiddenLayer {
 
         weightedSums    = addMatrices(weightedSums, bias);
         activatedValues = applyReLUtoWeightedSumMatrix(weightedSums);
+
+        for (size_t i = 0; i < activatedValues.size; i++) {
+            // std::cerr << "Activated values: " << activatedValues.matrix[i] << std::endl;
+        }
     }
 
     void backPropagation(Matrix prediction, Matrix W2, Matrix A2, Matrix Z2, Matrix dldb2) {
@@ -123,8 +130,8 @@ struct OuterLayer {
     
     OuterLayer(HiddenLayer hiddenLayer) {
         std::random_device rd;
-        gen = std::mt19937(rd());
-        dist = std::uniform_real_distribution<float>(1, 100);
+        gen  = std::mt19937(rd());
+        dist = std::uniform_real_distribution<float>(-std::sqrt((double) 6.0 / 10.0), std::sqrt((double) 6.0 / 10.0));
 
         this -> hiddenLayer = hiddenLayer;
         this -> input = hiddenLayer.activatedValues;
@@ -146,6 +153,10 @@ struct OuterLayer {
 
         weightedSums    = matrixMultiplication(weights, input);
         weightedSums = addMatrices(weightedSums, bias);
+
+        for (size_t i = 0; i < weightedSums.size; i++) {
+            //std::cerr << "Weighted sum 2" << weightedSums.matrix[i] << std::endl;
+        }
 
         activatedValues = applySigmoidToWeightedSumMatrix(weightedSums); 
     }
