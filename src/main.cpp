@@ -34,7 +34,7 @@ int main(void) {
     double start  = 0;
     double end = 0;
 
-    size_t digitCount = 2;
+    size_t digitCount = 8;
     size_t iterations = 0;
     while(iterations != 10000) {
         Matrix prediction = Matrix(10, 1);
@@ -63,11 +63,12 @@ int main(void) {
     }
 
     for (size_t i = 0; i < outerLayer.activatedValues.size; i++) {
-        std::cerr << "Prediction " << i << ": " <<
+        std::cerr << "Probability of digit " << i << ": " <<
         outerLayer.activatedValues.matrix[i] << std::endl;
     }
 
     std::cerr << "Start Loss Value: " << start << std::endl;
     std::cerr << "End Loss Value: " << end << std::endl;
 
+    std::cerr << "Actual digit: " << imageInformation.digits[8] << std::endl;
 }
