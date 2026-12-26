@@ -4,11 +4,11 @@
 #include <vector>
 #include <cmath>
 
-constexpr size_t NEURONS_HIDDEN_LAYER = 64;
-constexpr size_t NEURONS_OUTER_LAYER  = 10;
+constexpr size_t NEURONS_HIDDEN_LAYER    = 10;
+constexpr size_t NEURONS_OUTER_LAYER     = 10;
 constexpr size_t HIDDEN_LAYER_INPUT_SIZE = 784;
-constexpr size_t OUTER_LAYER_INPUT_SIZE = 64;
-constexpr double LEARNING_RATE = 0.01;
+constexpr size_t OUTER_LAYER_INPUT_SIZE  = 10;
+constexpr double LEARNING_RATE           = 10;
 
 struct HiddenLayer {
     std::mt19937 gen;
@@ -59,7 +59,7 @@ struct HiddenLayer {
     
     HiddenLayer(double* input) {
         std::random_device rd;
-        gen = std::mt19937(rd());
+        gen  = std::mt19937(rd());
         dist = std::uniform_real_distribution<float>(-std::sqrt((double) 6.0 / (double) HIDDEN_LAYER_INPUT_SIZE),
                                                       std::sqrt((double) 6.0 / (double) HIDDEN_LAYER_INPUT_SIZE));
 
@@ -76,8 +76,8 @@ struct HiddenLayer {
     void initParams() {
         weights = Matrix(NEURONS_HIDDEN_LAYER, HIDDEN_LAYER_INPUT_SIZE);
         bias    = Matrix(NEURONS_HIDDEN_LAYER, 1);
-        dldw1 = Matrix(weights.rows, weights.columns);
-        dldb1 = Matrix(bias.rows, bias.columns);
+        dldw1   = Matrix(weights.rows, weights.columns);
+        dldb1   = Matrix(bias.rows, bias.columns);
 
         for (size_t i = 0; i < weights.size; i++) {
             weights.matrix[i] = dist(gen);
@@ -105,17 +105,16 @@ struct HiddenLayer {
         }
 
         weightedSums    = matrixMultiplication(weights, input);
-
         weightedSums    = addMatrices(weightedSums, bias);
         activatedValues = applyReLUtoWeightedSumMatrix(weightedSums);
     }
 
     void backPropagation(Matrix prediction, Matrix W2, Matrix A2, Matrix Z2, Matrix dldb2) {
-        dldw1 = subtractMatrices(A2, prediction);
-        dldw1 = hadamardProduct(dldw1, applyDerivativeSigmoidWeightedSum(Z2));
+        dldw1 = subtractMatrices    (A2, prediction);
+        dldw1 = hadamardProduct     (dldw1, applyDerivativeSigmoidWeightedSum(Z2));
         dldw1 = matrixMultiplication(transpose(W2), dldw1);
-        dldw1 = hadamardProduct(dldw1, applyDerivativeReLUWeightedSum(weightedSums));
-        dldw1 = outerProduct(dldw1, input);
+        dldw1 = hadamardProduct     (dldw1, applyDerivativeReLUWeightedSum(weightedSums));
+        dldw1 = outerProduct        (dldw1, input);
 
         for (size_t i = 0; i < dldw1.size; i++) {
             dldw1.matrix[i] = (double) dldw1.matrix[i] * (double) (2.0 / (double) NEURONS_OUTER_LAYER);
@@ -142,8 +141,8 @@ struct HiddenLayer {
     }
 
     void updateSums() {
-        weightedSums = matrixMultiplication(weights, input);
-        weightedSums = addMatrices(weightedSums, bias);
+        weightedSums    = matrixMultiplication(weights, input);
+        weightedSums    = addMatrices(weightedSums, bias);
         activatedValues = applySigmoidToWeightedSumMatrix(weightedSums);
     }
 
@@ -192,41 +191,40 @@ struct OuterLayer {
 
     void initParams() {
         weights = Matrix(NEURONS_OUTER_LAYER, OUTER_LAYER_INPUT_SIZE);
-        bias  = Matrix(NEURONS_OUTER_LAYER, 1);
-        dldw2 = Matrix(weights.rows, weights.columns);
-        dldb2 = Matrix(bias.rows, bias.columns);
+        bias    = Matrix(NEURONS_OUTER_LAYER, 1);
+        dldw2   = Matrix(weights.rows, weights.columns);
+        dldb2   = Matrix(bias.rows, bias.columns);
 
         for (size_t i = 0; i < weights.size; i++) {
             weights.matrix[i] = dist(gen);
         }
 
         for (size_t i = 0; i < bias.size; i++) {
-            bias.matrix[i] = dist(gen);
+            bias.matrix[i]   = dist(gen);
         }
-        
     }
 
     void initOuterLayer() {
         weights = Matrix(NEURONS_OUTER_LAYER, OUTER_LAYER_INPUT_SIZE);
-        bias = Matrix(NEURONS_OUTER_LAYER, 1);
+        bias    = Matrix(NEURONS_OUTER_LAYER, 1);
 
         for (size_t i = 0; i < weights.size; i++) {
             weights.matrix[i] = dist(gen);
         }
 
         for (size_t i = 0; i < bias.size; i++) {
-            bias.matrix[i] = dist(gen);
+            bias.matrix[i]   = dist(gen);
         }
 
-        weightedSums   = matrixMultiplication(weights, input);
-        weightedSums   = addMatrices(weightedSums, bias);
+        weightedSums    = matrixMultiplication(weights, input);
+        weightedSums    = addMatrices(weightedSums, bias);
         activatedValues = applySigmoidToWeightedSumMatrix(weightedSums); 
     }
 
     void backPropagation(Matrix prediction, Matrix A1) {
         dldw2 = subtractMatrices(activatedValues, prediction);
-        dldw2 = hadamardProduct(dldw2, applyDerivativeSigmoidWeightedSum(weightedSums));
-        dldw2 = outerProduct(dldw2, A1); 
+        dldw2 = hadamardProduct (dldw2, applyDerivativeSigmoidWeightedSum(weightedSums));
+        dldw2 = outerProduct    (dldw2, A1); 
 
         for (size_t i = 0; i < dldw2.size; i++) {
             dldw2.matrix[i] = (double) (2.0 / (double) weights.size) * (double) NEURONS_OUTER_LAYER;
@@ -247,7 +245,6 @@ struct OuterLayer {
 
         weights = subtractMatrices(weights, tempOne); 
 
-
         Matrix tempTwo = Matrix(dldb2.rows, dldb2.columns);
         for (size_t i = 0; i < dldb2.size; i++) {
             tempTwo.matrix[i] = dldb2.matrix[i] * LEARNING_RATE;
@@ -257,8 +254,8 @@ struct OuterLayer {
     }
 
     void updateSums() {
-        weightedSums = matrixMultiplication(weights, input);
-        weightedSums = addMatrices(weightedSums, bias);
+        weightedSums    = matrixMultiplication(weights, input);
+        weightedSums    = addMatrices(weightedSums, bias);
         activatedValues = applySigmoidToWeightedSumMatrix(weightedSums);
     }
 

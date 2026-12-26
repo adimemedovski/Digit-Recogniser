@@ -36,6 +36,7 @@ int main(void) {
     HiddenLayer hiddenLayer = HiddenLayer();
     OuterLayer outerLayer = OuterLayer();
     size_t digitCount = 0;
+    double loss;
 
     /*
         The training loop.
@@ -58,16 +59,14 @@ int main(void) {
         outerLayer.updateSums();
         hiddenLayer.updateSums();
 
-        double loss = LossMSE(trainingInformation.digits[digitCount], outerLayer.activatedValues.matrix); 
+        loss = LossMSE(trainingInformation.digits[digitCount], outerLayer.activatedValues.matrix); 
 
-        std::cerr << "Loss: " << loss << std::endl;
         digitCount++;
+        std::cerr << "Loss: " << loss << std::endl;
     }
 
     /*
         The testing loop.
-
-        0.1647
     */
     ImageInformation testingInformation = ImageInformation("trainingData/t10k-labels.idx1-ubyte", true);
     double* t1;
