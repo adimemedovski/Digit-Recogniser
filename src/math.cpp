@@ -9,7 +9,7 @@ Matrix hadamardProduct(Matrix A, Matrix B) {
     assert(A.columns == B.columns);
 
     Matrix result = Matrix(A.rows, A.columns, nullptr);
-    float* matrix = new float[A.size];
+    double* matrix = new double[A.size];
      
     for (size_t i = 0; i < A.size; i++) {
         matrix[i] = A.matrix[i] * B.matrix[i];
@@ -34,14 +34,14 @@ Matrix matrixMultiplication(Matrix A, Matrix B) {
         This is a work around to the error of not
         being able to intilise a variable-sized object.
     */
-    float* matrixResult = new float[resultRows * resultColumns] {0}; 
+    double* matrixResult = new double[resultRows * resultColumns] {0}; 
 
     for (size_t i = 0; i < A.rows; i++) {
         for (size_t j = 0; j < B.columns; j++) {
             float sum = 0;
 
             for (size_t k = 0; k < A.columns; k++) {
-                sum += (float) A.matrix[i * A.columns + k] * (float) B.matrix[k * B.columns + j];
+                sum += (double) A.matrix[i * A.columns + k] * (double) B.matrix[k * B.columns + j];
             }
 
             matrixResult[i * result.columns + j] = sum;
@@ -53,8 +53,8 @@ Matrix matrixMultiplication(Matrix A, Matrix B) {
     return result;
 }
 
-float dotProduct(Vector A, Vector B) {
-    float result = 0;
+double dotProduct(Vector A, Vector B) {
+    double result = 0;
     
     for (size_t i = 0; i < std::min(A.size, B.size); i++) {
         result += A.elements[i] * B.elements[i];
@@ -63,18 +63,18 @@ float dotProduct(Vector A, Vector B) {
     return result;
 }
 
-Matrix outerProduct(Matrix A, Matrix B) {
+Matrix outerProduct(const Matrix& A, const Matrix& B) {
     Matrix result = Matrix(A.size, B.size, nullptr);
-    float* resultMatrix = new float[result.size] {0};
+    double* resultMatrix = new double[result.size] {0};
 
     for (size_t i = 0; i < A.size; i++) {
         for (size_t j = 0; j < B.size; j++) {
             /*
                 Why when I call A.matrix[i] and B.matrix[j] I get 0's?
             */
-            resultMatrix[i * result.columns + j] = (float) A.matrix[i] * (float) B.matrix[j];           
+            resultMatrix[i * result.columns + j] = (double) A.matrix[i] * (double) B.matrix[j];           
             //std::cerr << "A[i]" << A.matrix[i] << std::endl;
-            //std::cerr << "B[j]" << B.matrix[i] << std::endl;
+            //std::cerr << "B[j]" << B.matrix[j] << std::endl;
         }
     }
 
@@ -86,7 +86,7 @@ Matrix addMatrices(Matrix A, Matrix B) {
     assert(A.rows    == B.rows);
     assert(A.columns == B.columns);
 
-    float* resultMatrix = new float[A.rows * A.columns];    
+    double* resultMatrix = new double[A.rows * A.columns];    
     Matrix result = Matrix(A.rows, A.columns, resultMatrix);
     
     for (size_t i = 0; i < A.size; i++) {
@@ -100,11 +100,11 @@ Matrix subtractMatrices(Matrix A, Matrix B) {
     assert(A.rows    == B.rows);
     assert(A.columns == B.columns);
 
-    float* resultMatrix = new float[A.rows * A.columns];    
+    double* resultMatrix = new double[A.rows * A.columns];    
     Matrix result = Matrix(A.rows, A.columns, resultMatrix);
     
     for (size_t i = 0; i < A.size; i++) {
-        resultMatrix[i] = (float) A.matrix[i] - (float) B.matrix[i];
+        resultMatrix[i] = (double) A.matrix[i] - (double) B.matrix[i];
     }
 
     return result;
@@ -136,7 +136,7 @@ size_t* getEntry(Matrix A, size_t index) {
 }
 
 Matrix transpose(Matrix A) {
-    float* resultMatrix = new float[A.size] {0};
+    double* resultMatrix = new double[A.size] {0};
     Matrix result = Matrix(A.columns, A.rows, resultMatrix);
 
     for (size_t i = 0; i < A.size; i++) {
@@ -149,7 +149,7 @@ Matrix transpose(Matrix A) {
 }
 
 Matrix diagonal(Vector A) {
-    float* resultMatrix = new float[A.size * A.size] {0};
+    double* resultMatrix = new double[A.size * A.size] {0};
     Matrix result = Matrix(A.size, A.size, resultMatrix);
 
     for (size_t i = 0; i < A.size; i++) {
@@ -164,7 +164,7 @@ Matrix applyReLUtoWeightedSumMatrix(Matrix A) {
     
     for (size_t i = 0; i < A.size; i++) {
         if (A.matrix[i] < 0) {
-            result.matrix[i] = (float) 0.0;        
+            result.matrix[i] = (double) 0.0;        
         } else {
             result.matrix[i] = A.matrix[i];
         }
@@ -177,14 +177,14 @@ Matrix applySigmoidToWeightedSumMatrix(Matrix A) {
     Matrix result = Matrix(A.size, 1);
 
     for (size_t i = 0; i < A.size; i++) {
-        result.matrix[i] = (float) 1.0 / (1.0 + (float) std::exp(-A.matrix[i]));
+        result.matrix[i] = (double) 1.0 / (1.0 + (double) std::exp(-A.matrix[i]));
     }
 
     return result;
 }
 
-float sigmoidFunction(float x) {
-    return (float) 1.0 / (1.0 + (float) std::exp(-x));    
+double sigmoidFunction(double x) {
+    return (double) 1.0 / (1.0 + (double) std::exp(-x));    
 }
 
 Matrix applyDerivativeSigmoidWeightedSum(Matrix A) {

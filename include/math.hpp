@@ -4,7 +4,7 @@ struct Matrix {
     size_t rows;
     size_t columns;    
     size_t size;
-    float* matrix;
+    double* matrix;
 
     Matrix() {
         rows    = 0;
@@ -13,7 +13,7 @@ struct Matrix {
         matrix  = nullptr;
     }
     
-    Matrix(size_t rows, size_t columns, float* matrix) {
+    Matrix(size_t rows, size_t columns, double* matrix) {
         this -> rows    = rows;
         this -> columns = columns;
         this -> size    = rows * columns;
@@ -24,12 +24,12 @@ struct Matrix {
         this -> rows    = rows;
         this -> columns = columns;
         this -> size    = rows * columns;
-        matrix = new float[rows * columns]{0.0f};
+        matrix = new double[rows * columns]{0.0f};
     }
 };
 
 struct Vector {
-    float* elements;
+    double* elements;
     size_t size;  
 
     Vector() {
@@ -38,10 +38,10 @@ struct Vector {
 
     Vector(size_t size) {
         this -> size = size;
-        elements = new float[size] {0};
+        elements = new double[size] {0};
     }
 
-    Vector(float* elements, size_t size) {
+    Vector(double* elements, size_t size) {
         this -> elements = elements;
         this -> size = size;
     }
@@ -51,9 +51,9 @@ Matrix hadamardProduct(Matrix A, Matrix B);
 
 Matrix matrixMultiplication(Matrix A, Matrix B);
 
-float dotProduct(Vector A, Vector B);
+double dotProduct(Vector A, Vector B);
 
-Matrix outerProduct(Matrix A, Matrix B);
+Matrix outerProduct(const Matrix& A, const Matrix& B);
 
 Matrix addMatrices(Matrix A, Matrix B);
 
@@ -69,7 +69,7 @@ Matrix applyReLUtoWeightedSumMatrix(Matrix A);
 
 Matrix applySigmoidToWeightedSumMatrix(Matrix A);
 
-float sigmoidFunction(float x);
+double sigmoidFunction(double x);
 
 Matrix applyDerivativeSigmoidWeightedSum(Matrix A);
 

@@ -14,18 +14,22 @@ bool noImagesLeft() {
     return false;
 }
 
-uint8_t* getNextImage() {
+/*
+    This should return the intensities.
+*/
+double* getNextImage() {
     if (noImagesLeft()) {
         return nullptr;        
     }
 
-    uint8_t *image = new uint8_t[IMAGE_AREA];
+    uint8_t* image = new uint8_t[IMAGE_AREA];
 
     std::ifstream file("trainingData/train-images-idx3-ubyte", std::ios::binary);
 
     if (!file) {
         std::cerr << "Failed to open file while in getNextImage()" << std::endl;
     }
+
     file.seekg(CURRENT_POS, std::ios::beg);
 
     file.read(reinterpret_cast<char*>(image), 784);     
@@ -33,10 +37,12 @@ uint8_t* getNextImage() {
     CURRENT_POS += IMAGE_AREA;
     IMAGES_READ += 1;
 
+    double* result = new double[IMAGE_AREA];
+
     for (size_t i = 0; i < 784; i++) {
-        image[i] = image[i] / 255;
+        result[i] = static_cast<float>(image[i]) / 255.0f;
     }
 
-    return image;
+    return result;
 }
 

@@ -12,6 +12,16 @@ struct HiddenLayer {
     std::mt19937 gen;
     std::uniform_real_distribution<float> dist;
 
+    /*
+        This should be storing the intensity values
+        from 0-255 of each pixel, and there are
+        784 pixels.
+
+        If program doesn't work, check back on the structure of the input matrix.
+
+        Maybe its structure should be build around the same structure of the image,
+        28 x 28.
+    */
     Matrix input;           // 784 x 1
 
     /*
@@ -40,28 +50,15 @@ struct HiddenLayer {
         
     }
     
-    /*
-        We pass the input as an uint8_t type,
-        meaning the values will be integers.
-
-        Be careful here.
-
-        This could be the reason for the weighted sums all being 0.
-    */
-    HiddenLayer(uint8_t* input) {
+    HiddenLayer(double* input) {
         std::random_device rd;
         gen = std::mt19937(rd());
-        dist = std::uniform_real_distribution<float>(0, 1);
+        dist = std::uniform_real_distribution<float>(1, 100);
 
         Matrix inputMatrix = Matrix(HIDDEN_LAYER_INPUT_SIZE, 1);        
-        /*
-            Issue of dldw1 being all 0 is likely come from here.
 
-            Trying to take the values from uint8_t* input and store them
-            inside of a float array.
-        */
         for (size_t i = 0; i < 784; i++) {
-            inputMatrix.matrix[i] = static_cast<float>(input[i]);
+            inputMatrix.matrix[i] = static_cast<double>(input[i]);
         }
 
         this -> input = inputMatrix;
@@ -86,13 +83,6 @@ struct HiddenLayer {
 
         weightedSums    = matrixMultiplication(weights, input);
 
-        /*
-            Note: The reason that weighted sums is 0 before adding the biases, has
-            to do with how we have stored the inputs in the matrix.
-
-            Recall that this matrix is supposed to contain the intensities of each pixel,
-            
-        */
         weightedSums    = addMatrices(weightedSums, bias);
         activatedValues = applyReLUtoWeightedSumMatrix(weightedSums);
     }
@@ -101,23 +91,15 @@ struct HiddenLayer {
         dldw1 = matrixMultiplication(transpose(W2), subtractMatrices(A2, prediction));
         dldw1 = hadamardProduct(dldw1, applySigmoidToWeightedSumMatrix(Z2));
         dldw1 = hadamardProduct(dldw1, applyReLUtoWeightedSumMatrix(weightedSums));
-        /*
-            Outer product makes all entries of dldw1 0.
-
-            This is because the input values are uint8_t types.
-
-        
-        */
         dldw1 = outerProduct(dldw1, input);
 
         for (size_t i = 0; i < dldw1.size; i++) {
-            dldw1.matrix[i] = (float) dldw1.matrix[i] * (float) (2.0 / (float) dldw1.size);
+            dldw1.matrix[i] = (double) dldw1.matrix[i] * (double) (2.0 / (double) dldw1.size);
         }
 
         dldb1 = matrixMultiplication(W2, dldb2);
         dldb1 = hadamardProduct(dldb1, applySigmoidToWeightedSumMatrix(weightedSums));      
     }
-
 };
 
 struct OuterLayer {
@@ -142,7 +124,7 @@ struct OuterLayer {
     OuterLayer(HiddenLayer hiddenLayer) {
         std::random_device rd;
         gen = std::mt19937(rd());
-        dist = std::uniform_real_distribution<float>(0, 1);
+        dist = std::uniform_real_distribution<float>(1, 100);
 
         this -> hiddenLayer = hiddenLayer;
         this -> input = hiddenLayer.activatedValues;
@@ -171,20 +153,17 @@ struct OuterLayer {
     void backPropagation(Matrix prediction, Matrix A1) {
         dldw2 = subtractMatrices(activatedValues, prediction);
         dldw2 = hadamardProduct(dldw2, applyDerivativeSigmoidWeightedSum(weightedSums));
+        dldw2 = outerProduct(dldw2, A1); 
 
-        
-         dldw2 = outerProduct(dldw2, A1); 
-
-         for (size_t i = 0; i < dldw2.size; i++) {
-            dldw2.matrix[i] = (float) (2.0 / (float) weights.size) * (float) dldw2.matrix[i];
-         }
+        for (size_t i = 0; i < dldw2.size; i++) {
+            dldw2.matrix[i] = (double) (2.0 / (double) weights.size) * (double) dldw2.matrix[i];
+        }
 
         dldb2 = hadamardProduct(subtractMatrices(activatedValues, prediction), applyDerivativeSigmoidWeightedSum(weightedSums));
 
         for (size_t i = 0; i < dldb2.size; i++) {
-            dldb2.matrix[i] = (float) (2.0 / (float) weights.size) * (float) dldb2.matrix[i];
+            dldb2.matrix[i] = (double) (2.0 / (double) weights.size) * (double) dldb2.matrix[i];
         }
-
     }
 };
 

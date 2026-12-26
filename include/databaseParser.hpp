@@ -67,7 +67,7 @@ struct ImageInformation {
     size_t* digits;
     
     ImageInformation() {
-        digitsRaw = new uint8_t[60000];
+        digitsRaw = new uint8_t[60000 * 784];
         digits = new size_t[60000];
 
         std::ifstream file("trainingData/train-labels-idx1-ubyte", std::ios::binary);
@@ -78,7 +78,7 @@ struct ImageInformation {
 
         file.seekg(8, std::ios::beg);
 
-        file.read(reinterpret_cast<char*>(digitsRaw), 60000);
+        file.read(reinterpret_cast<char*>(digitsRaw), 60000 * 784);
 
         for (size_t i = 0; i < 60000; i++) {
             digits[i] = static_cast<int>(digitsRaw[i]);
@@ -86,6 +86,6 @@ struct ImageInformation {
     }
 };
 
-uint8_t* getNextImage();
+double* getNextImage();
 
 bool noImagesLeft();
