@@ -2,12 +2,11 @@
 #include "neuralNetwork.hpp"
 
 
-float LossMSE(size_t correctDigit, float* predictions) {
+double LossMSE(size_t correctDigit, double* predictions) {
     size_t expectedOutput[10] = {0};
     expectedOutput[correctDigit] = 1;
-  
-  
-    float loss = 0;
+    
+    double loss = 0;
 
     for (size_t i = 0; i < 10; i++) {
         loss += std::pow(expectedOutput[i] - predictions[i], 2);
@@ -22,42 +21,53 @@ int main(void) {
     ImageInformation imageInformation = ImageInformation();
 
     double* x1 = getNextImage();
-
     HiddenLayer hiddenLayer = HiddenLayer(x1);
-    OuterLayer  outerLayer  = OuterLayer(hiddenLayer);
-
-    Matrix prediction = Matrix(10, 1);
-    prediction.matrix[imageInformation.digits[0] - 1] = 1;   
-
+    OuterLayer outerLayer   = OuterLayer(hiddenLayer);
     
+    Matrix prediction = Matrix(10, 1);
+    prediction.matrix[imageInformation.digits[0]] = 1;   
+
     outerLayer.backPropagation(prediction, hiddenLayer.activatedValues);
-    hiddenLayer.backPropagation(prediction, outerLayer.weights, outerLayer.activatedValues, outerLayer.weightedSums, outerLayer.dldb2);
+    hiddenLayer.backPropagation(prediction, outerLayer.weights, outerLayer.activatedValues, outerLayer.weightedSums, outerLayer .dldb2);
 
-    for (size_t i = 0; i < hiddenLayer.dldw1.size; i++) {
-        if (hiddenLayer.dldw1.matrix[i] != 0) {
-          //std::cout << "Hidden Layer dldw1: " << hiddenLayer.dldw1.matrix[i]
-            //      << std::endl;
+
+    double start  = 0;
+    double end = 0;
+
+    size_t digitCount = 2;
+    size_t iterations = 0;
+    while(iterations != 10000) {
+        Matrix prediction = Matrix(10, 1);
+        prediction.matrix[imageInformation.digits[digitCount]] = 1;
+       
+        outerLayer.updateGradients();
+        hiddenLayer.updateGradients();
+
+        outerLayer.backPropagation(prediction, hiddenLayer.activatedValues);
+        hiddenLayer.backPropagation(prediction, outerLayer.weights, outerLayer.activatedValues, outerLayer.weightedSums, outerLayer .dldb2);
+
+        outerLayer.updateSums();
+        hiddenLayer.updateSums();
+
+        double loss = LossMSE(imageInformation.digits[digitCount], outerLayer.activatedValues.matrix); 
+
+        if (iterations == 0) {
+            start = loss;
         }
+
+        if (iterations == 9999) {
+            end = loss;
+        }
+        
+        iterations++;
     }
 
-    for (size_t i = 0; i < hiddenLayer.bias.size; i++) {
-        if (hiddenLayer.bias.matrix[i] != 0) {
-          //std::cout << "Hidden Layer dldb1: " << hiddenLayer.dldb1.matrix[i]
-            //     << std::endl;
-        }
+    for (size_t i = 0; i < outerLayer.activatedValues.size; i++) {
+        std::cerr << "Prediction " << i << ": " <<
+        outerLayer.activatedValues.matrix[i] << std::endl;
     }
 
-    for (size_t i = 0; i < outerLayer.weights.size; i++) {
-        if (outerLayer.dldw2.matrix[i] != 0) {
-          //std::cout << "Outer Layer dldw2: " << outerLayer.dldw2.matrix[i]
-            //      << std::endl;
-        }
-    }
+    std::cerr << "Start Loss Value: " << start << std::endl;
+    std::cerr << "End Loss Value: " << end << std::endl;
 
-    for (size_t i = 0; i < outerLayer.bias.size; i++) {
-        if (outerLayer.bias.matrix[i] != 0) {
-          //std::cout << "Outer Layer dldb2: " << outerLayer.dldb2.matrix[i]
-            //      << std::endl;
-        }
-    }
 }

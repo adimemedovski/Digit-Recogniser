@@ -8,6 +8,8 @@ constexpr size_t NEURONS_HIDDEN_LAYER = 10;
 constexpr size_t NEURONS_OUTER_LAYER  = 10;
 constexpr size_t HIDDEN_LAYER_INPUT_SIZE = 784;
 constexpr size_t OUTER_LAYER_INPUT_SIZE = 10;
+constexpr double LEARNING_RATE = 0.05;
+
 
 struct HiddenLayer {
     std::mt19937 gen;
@@ -59,9 +61,6 @@ struct HiddenLayer {
 
         for (size_t i = 0; i < 784; i++) {
             inputMatrix.matrix[i] = static_cast<double>(input[i]);
-            if (inputMatrix.matrix[i] != 0) {
-              //  std::cerr << "Input: " << inputMatrix.matrix[i] << std::endl;
-            }
         }
 
         this -> input = inputMatrix;
@@ -89,9 +88,6 @@ struct HiddenLayer {
         weightedSums    = addMatrices(weightedSums, bias);
         activatedValues = applyReLUtoWeightedSumMatrix(weightedSums);
 
-        for (size_t i = 0; i < activatedValues.size; i++) {
-            // std::cerr << "Activated values: " << activatedValues.matrix[i] << std::endl;
-        }
     }
 
     void backPropagation(Matrix prediction, Matrix W2, Matrix A2, Matrix Z2, Matrix dldb2) {
@@ -106,6 +102,29 @@ struct HiddenLayer {
 
         dldb1 = matrixMultiplication(W2, dldb2);
         dldb1 = hadamardProduct(dldb1, applySigmoidToWeightedSumMatrix(weightedSums));      
+    }
+
+    void updateGradients() {
+        Matrix tempOne = Matrix(dldw1.rows, dldw1.columns);
+        for (size_t i = 0; i < dldw1.size; i++) {
+            tempOne.matrix[i] = dldw1.matrix[i] * LEARNING_RATE;
+        }
+
+        weights = subtractMatrices(weights, tempOne); 
+
+
+        Matrix tempTwo = Matrix(dldb1.rows, dldb1.columns);
+        for (size_t i = 0; i < dldb1.size; i++) {
+            tempTwo.matrix[i] = dldb1.matrix[i] * LEARNING_RATE;
+        }
+
+        bias = subtractMatrices(bias, tempTwo);
+    }
+
+    void updateSums() {
+        weightedSums = matrixMultiplication(weights, input);
+        weightedSums = addMatrices(weightedSums, bias);
+        activatedValues = applySigmoidToWeightedSumMatrix(weightedSums);
     }
 };
 
@@ -151,13 +170,8 @@ struct OuterLayer {
             bias.matrix[i] = dist(gen);
         }
 
-        weightedSums    = matrixMultiplication(weights, input);
-        weightedSums = addMatrices(weightedSums, bias);
-
-        for (size_t i = 0; i < weightedSums.size; i++) {
-            //std::cerr << "Weighted sum 2" << weightedSums.matrix[i] << std::endl;
-        }
-
+        weightedSums   = matrixMultiplication(weights, input);
+        weightedSums   = addMatrices(weightedSums, bias);
         activatedValues = applySigmoidToWeightedSumMatrix(weightedSums); 
     }
 
@@ -175,6 +189,28 @@ struct OuterLayer {
         for (size_t i = 0; i < dldb2.size; i++) {
             dldb2.matrix[i] = (double) (2.0 / (double) weights.size) * (double) dldb2.matrix[i];
         }
+    }
+
+    void updateGradients() {
+        Matrix tempOne = Matrix(dldw2.rows, dldw2.columns);
+        for (size_t i = 0; i < dldw2.size; i++) {
+            tempOne.matrix[i] = dldw2.matrix[i] * LEARNING_RATE;
+        }
+
+        weights = subtractMatrices(weights, tempOne); 
+
+        Matrix tempTwo = Matrix(dldb2.rows, dldb2.columns);
+        for (size_t i = 0; i < dldb2.size; i++) {
+            tempTwo.matrix[i] = dldb2.matrix[i] * LEARNING_RATE;
+        }
+
+        bias = subtractMatrices(bias, tempTwo);
+    }
+
+    void updateSums() {
+        weightedSums = matrixMultiplication(weights, input);
+        weightedSums = addMatrices(weightedSums, bias);
+        activatedValues = applySigmoidToWeightedSumMatrix(weightedSums);
     }
 };
 
