@@ -76,3 +76,4 @@ Matrix applyDerivativeSigmoidWeightedSum(Matrix A);
 Matrix applyDerivativeReLUWeightedSum(Matrix A);
 
 Matrix squareEntries(Matrix A);
+

@@ -198,8 +198,6 @@ Matrix applyDerivativeSigmoidWeightedSum(Matrix A) {
     return result;
 }
 
-
-
 Matrix applyDerivativeReLUWeightedSum(Matrix A) {
     Matrix result = Matrix(A.size, 1);
 
