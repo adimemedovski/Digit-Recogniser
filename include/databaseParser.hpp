@@ -65,7 +65,7 @@ struct ImageInformation {
     
     ImageInformation(const char* trainLabelsFilePath) {
         digitsRaw = new uint8_t[60000 * 784];
-        digits = new size_t[60000];
+        digits    = new size_t[60000];
 
         std::ifstream file(trainLabelsFilePath, std::ios::binary);
 
@@ -84,7 +84,7 @@ struct ImageInformation {
 
     ImageInformation(const char* testLabelsFilePath, bool yes) {
         digitsRaw = new uint8_t[10000 * 784];
-        digits = new size_t[10000];
+        digits    = new size_t[10000];
 
         std::ifstream file(testLabelsFilePath, std::ios::binary);
 
@@ -148,6 +148,7 @@ struct TrainingInformation {
             result[i] = static_cast<float>(image[i]) / 255.0f;
         }
 
+        delete[] image;
         return result;
     }
 };
@@ -196,7 +197,8 @@ struct TestingInformation {
         for (size_t i = 0; i < 784; i++) {
             result[i] = static_cast<float>(image[i]) / 255.0f;
         }
-
+        
+        delete[] image;
         return result;
     }
 };

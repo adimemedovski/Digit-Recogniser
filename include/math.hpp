@@ -36,6 +36,10 @@ struct Vector {
         
     }
 
+    ~Vector() {
+        delete[] elements;
+    }
+
     Vector(size_t size) {
         this -> size = size;
         elements = new double[size] {0};

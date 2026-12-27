@@ -1,7 +1,6 @@
 #include <random>
 #include "math.hpp"
 #include <iostream>
-#include <vector>
 #include <cmath>
 
 constexpr size_t NEURONS_HIDDEN_LAYER    = 10;
@@ -114,13 +113,12 @@ struct HiddenLayer {
         dldw1 = hadamardProduct     (dldw1, applyDerivativeReLUWeightedSum(weightedSums));
         dldw1 = outerProduct        (dldw1, input);
 
-
         for (size_t i = 0; i < dldw1.size; i++) {
             dldw1.matrix[i] = (double) dldw1.matrix[i] * (double) (2.0 / (double) NEURONS_OUTER_LAYER);
         }
 
-        dldb1 = matrixMultiplication(transpose(W2), dldb2);
-        dldb1 = hadamardProduct(dldb1, applyDerivativeReLUWeightedSum(weightedSums));      
+        dldb1 = matrixMultiplication(transpose(W2), dldb1);
+        dldb1 = hadamardProduct     (dldb1, applyDerivativeReLUWeightedSum(weightedSums));      
     }
 
     void updateGradients() {
@@ -130,6 +128,7 @@ struct HiddenLayer {
         }
 
         weights = subtractMatrices(weights, tempOne); 
+        delete[] tempOne.matrix;
 
         Matrix tempTwo = Matrix(dldb1.rows, dldb1.columns);
         for (size_t i = 0; i < dldb1.size; i++) {
@@ -137,16 +136,22 @@ struct HiddenLayer {
         }
 
         bias = subtractMatrices(bias, tempTwo);
+        delete[] tempTwo.matrix;
     }
 
     void updateSums() {
+        delete[] weightedSums.matrix;
         weightedSums    = matrixMultiplication(weights, input);
         weightedSums    = addMatrices(weightedSums, bias);
+
+        delete[] activatedValues.matrix;
         activatedValues = applyReLUtoWeightedSumMatrix(weightedSums);
     }
 
     void feedInput(double* nextInput) {
         Matrix newInput = Matrix(HIDDEN_LAYER_INPUT_SIZE, 1, nextInput);
+        delete[] input.matrix;
+
         input = newInput;
         updateSums();
     }
@@ -222,6 +227,14 @@ struct OuterLayer {
 
     void backPropagation(Matrix prediction, Matrix A1) {
         dldw2 = subtractMatrices(activatedValues, prediction);
+        /*
+            By passing in dldw2 into the hadamard product, the function will
+            return another matrix with allocated memory.
+
+            So how do we delete dldw2, if it is needed for the hadamrd product?
+
+            For now, all I can think of is making a temporary copy.
+        */
         dldw2 = hadamardProduct (dldw2, applyDerivativeSigmoidWeightedSum(weightedSums));
         dldw2 = outerProduct    (dldw2, A1); 
 
@@ -229,6 +242,7 @@ struct OuterLayer {
             dldw2.matrix[i] *= (double) (2.0 / (double) weights.size) * (double) NEURONS_OUTER_LAYER;
         }
 
+        delete[] dldb2.matrix;
         dldb2 = hadamardProduct(subtractMatrices(activatedValues, prediction), applyDerivativeSigmoidWeightedSum(weightedSums));
 
         for (size_t i = 0; i < dldb2.size; i++) {
@@ -243,6 +257,7 @@ struct OuterLayer {
         }
 
         weights = subtractMatrices(weights, tempOne); 
+        delete[] tempOne.matrix;
 
         Matrix tempTwo = Matrix(dldb2.rows, dldb2.columns);
         for (size_t i = 0; i < dldb2.size; i++) {
@@ -250,16 +265,21 @@ struct OuterLayer {
         }
 
         bias = subtractMatrices(bias, tempTwo);
+        delete[] tempTwo.matrix;
     }
 
     void updateSums() {
+        delete[] weightedSums.matrix;
         weightedSums    = matrixMultiplication(weights, input);
         weightedSums    = addMatrices(weightedSums, bias);
+
+        delete[] activatedValues.matrix;
         activatedValues = applySigmoidToWeightedSumMatrix(weightedSums);
     }
 
     void feedInput(Matrix nextInput) {
-        this -> input = nextInput;
+        delete[] input.matrix;
+        input = nextInput;
         updateSums();
     }
 };

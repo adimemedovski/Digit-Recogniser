@@ -66,10 +66,11 @@ int main(void) {
             digitCount++;
             std::cerr << "Loss: " << loss << std::endl;
 
-            delete[] prediction.matrix;
-            
+            delete[] x1;    
         }
 
+        delete[] trainingInformation.digitsRaw;
+        delete[] trainingInformation.digits;
         
     }
 
