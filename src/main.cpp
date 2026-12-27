@@ -27,17 +27,17 @@ size_t getPredictedDigit(Matrix predictions) {
     return digit;
 }
     
-
 int main(void) {
     ImageHeader imageHeader = ImageHeader();
     ImageInformation trainingInformation = ImageInformation("trainingData/train-labels-idx1-ubyte");
 
-    double* x1 = nullptr;
+
+    double* x1;
     HiddenLayer hiddenLayer = HiddenLayer();
     OuterLayer outerLayer = OuterLayer();
     size_t digitCount = 0;
     double loss;
-
+    
     /*
         The training loop.
     */
