@@ -1,31 +1,34 @@
 #include <stddef.h>
+#include <vector>
 
 struct Matrix {
     size_t rows;
     size_t columns;    
     size_t size;
-    double* matrix;
+    std::vector<double> matrix;
 
     Matrix() {
         rows    = 0;
         columns = 0;
         size    = 0;
-        matrix  = nullptr;
     }
     
-    Matrix(size_t rows, size_t columns, double* matrix) {
-        this -> rows    = rows;
+    Matrix(size_t rows, size_t columns, const std::vector<double>& M)
+        : matrix(M)
+    {
+        this -> rows = rows;
         this -> columns = columns;
-        this -> size    = rows * columns;
-        this -> matrix  = matrix;
+        this -> size = rows * columns;
     }
 
-    Matrix(size_t rows, size_t columns) {
+    Matrix(size_t rows, size_t columns)
+        : matrix(rows * columns, 0.0f)
+    {
         this -> rows    = rows;
         this -> columns = columns;
         this -> size    = rows * columns;
-        matrix = new double[rows * columns]{0.0f};
     }
+
 };
 
 struct Vector {

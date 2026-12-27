@@ -8,14 +8,12 @@ Matrix hadamardProduct(Matrix A, Matrix B) {
     assert(A.rows    == B.rows);
     assert(A.columns == B.columns);
 
-    Matrix result = Matrix(A.rows, A.columns, nullptr);
-    double* matrix = new double[A.size];
-     
+    Matrix result = Matrix(A.rows, A.columns);
+
     for (size_t i = 0; i < A.size; i++) {
-        matrix[i] = A.matrix[i] * B.matrix[i];
+        result.matrix[i] = A.matrix[i] * B.matrix[i];
     }
 
-    result.matrix = matrix;
     return result;
 }
 
@@ -28,28 +26,25 @@ Matrix matrixMultiplication(Matrix A, Matrix B) {
 
     size_t resultRows    = A.rows;
     size_t resultColumns = B.columns;
-    Matrix result = Matrix(resultRows, resultColumns, nullptr);
+    Matrix result = Matrix(resultRows, resultColumns);
 
     /*
         This is a work around to the error of not
         being able to intilise a variable-sized object.
     */
-    double* matrixResult = new double[resultRows * resultColumns] {0}; 
 
     for (size_t i = 0; i < A.rows; i++) {
         for (size_t j = 0; j < B.columns; j++) {
-            float sum = 0;
+            double sum = 0;
 
             for (size_t k = 0; k < A.columns; k++) {
                 sum += static_cast<double>(A.matrix[i * A.columns + k]) *
                        static_cast<double>(B.matrix[k * B.columns + j]);
             }
 
-            matrixResult[i * result.columns + j] = sum;
+            result.matrix[i * result.columns + j] = sum;
         }
     }
-
-    result.matrix = matrixResult;
 
     return result;
 }
@@ -65,21 +60,19 @@ double dotProduct(Vector A, Vector B) {
 }
 
 Matrix outerProduct(const Matrix& A, const Matrix& B) {
-    Matrix result = Matrix(A.size, B.size, nullptr);
-    double* resultMatrix = new double[result.size] {0};
+    Matrix result = Matrix(A.size, B.size);
 
     for (size_t i = 0; i < A.size; i++) {
         for (size_t j = 0; j < B.size; j++) {
             /*
                 Why when I call A.matrix[i] and B.matrix[j] I get 0's?
             */
-            resultMatrix[i * result.columns + j] = (double) A.matrix[i] * (double) B.matrix[j];           
+            result.matrix[i * result.columns + j] = (double) A.matrix[i] * (double) B.matrix[j];           
             //std::cerr << "A[i]" << A.matrix[i] << std::endl;
             //std::cerr << "B[j]" << B.matrix[j] << std::endl;
         }
     }
 
-    result.matrix = resultMatrix;
     return result;
 }
 
@@ -87,11 +80,10 @@ Matrix addMatrices(Matrix A, Matrix B) {
     assert(A.rows    == B.rows);
     assert(A.columns == B.columns);
 
-    double* resultMatrix = new double[A.rows * A.columns];    
-    Matrix result = Matrix(A.rows, A.columns, resultMatrix);
+    Matrix result = Matrix(A.rows, A.columns);
     
     for (size_t i = 0; i < A.size; i++) {
-        resultMatrix[i] = A.matrix[i] + B.matrix[i];
+        result.matrix[i] = A.matrix[i] + B.matrix[i];
     }
 
     return result;
@@ -101,11 +93,10 @@ Matrix subtractMatrices(Matrix A, Matrix B) {
     assert(A.rows    == B.rows);
     assert(A.columns == B.columns);
 
-    double* resultMatrix = new double[A.rows * A.columns];    
-    Matrix result = Matrix(A.rows, A.columns, resultMatrix);
+    Matrix result = Matrix(A.rows, A.columns);
     
     for (size_t i = 0; i < A.size; i++) {
-        resultMatrix[i] = (double) A.matrix[i] - (double) B.matrix[i];
+        result.matrix[i] = (double) A.matrix[i] - (double) B.matrix[i];
     }
 
     return result;
@@ -137,12 +128,11 @@ size_t* getEntry(Matrix A, size_t index) {
 }
 
 Matrix transpose(Matrix A) {
-    double* resultMatrix = new double[A.size] {0};
-    Matrix result = Matrix(A.columns, A.rows, resultMatrix);
+    Matrix result = Matrix(A.columns, A.rows);
 
     for (size_t i = 0; i < A.size; i++) {
         size_t* entry = getEntry(A, i);        
-        resultMatrix[entry[1] * result.columns + entry[0]] = A.matrix[i];
+        result.matrix[entry[1] * result.columns + entry[0]] = A.matrix[i];
         delete entry;
     }
 
@@ -150,11 +140,10 @@ Matrix transpose(Matrix A) {
 }
 
 Matrix diagonal(Vector A) {
-    double* resultMatrix = new double[A.size * A.size] {0};
-    Matrix result = Matrix(A.size, A.size, resultMatrix);
+    Matrix result = Matrix(A.size, A.size);
 
     for (size_t i = 0; i < A.size; i++) {
-        resultMatrix[i * result.columns + i] = A.elements[i];
+        result.matrix[i * result.columns + i] = A.elements[i];
     }
 
     return result;

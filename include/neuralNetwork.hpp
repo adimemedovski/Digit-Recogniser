@@ -7,8 +7,8 @@ constexpr size_t NEURONS_HIDDEN_LAYER    = 10;
 constexpr size_t NEURONS_OUTER_LAYER     = 10;
 constexpr size_t HIDDEN_LAYER_INPUT_SIZE = 784;
 constexpr size_t OUTER_LAYER_INPUT_SIZE  = 10;
-constexpr double LEARNING_RATE           = 0.005;
-constexpr size_t NUMBER_OF_EPOCHS        = 2;
+constexpr double LEARNING_RATE           = 0.05;
+constexpr size_t NUMBER_OF_EPOCHS        = 3;
 
 struct HiddenLayer {
     std::mt19937 gen;
@@ -53,7 +53,6 @@ struct HiddenLayer {
         gen = std::mt19937(rd());
         dist = std::uniform_real_distribution<float>(-std::sqrt((double) 6.0 / (double) HIDDEN_LAYER_INPUT_SIZE),
                                                       std::sqrt((double) 6.0 / (double) HIDDEN_LAYER_INPUT_SIZE));
-
         initParams();
     }
     
@@ -85,7 +84,6 @@ struct HiddenLayer {
 
         for (size_t i = 0; i < bias.size; i++) {
             bias.matrix[i]    = dist(gen);
-
         }
     }
 
@@ -128,7 +126,6 @@ struct HiddenLayer {
         }
 
         weights = subtractMatrices(weights, tempOne); 
-        delete[] tempOne.matrix;
 
         Matrix tempTwo = Matrix(dldb1.rows, dldb1.columns);
         for (size_t i = 0; i < dldb1.size; i++) {
@@ -136,22 +133,20 @@ struct HiddenLayer {
         }
 
         bias = subtractMatrices(bias, tempTwo);
-        delete[] tempTwo.matrix;
     }
 
     void updateSums() {
-        delete[] weightedSums.matrix;
+        //for (const double& val : weights.matrix) {
+          //  std::cerr << "W1: " << val << std::endl;
+        //}
         weightedSums    = matrixMultiplication(weights, input);
         weightedSums    = addMatrices(weightedSums, bias);
-
-        delete[] activatedValues.matrix;
         activatedValues = applyReLUtoWeightedSumMatrix(weightedSums);
+
     }
 
-    void feedInput(double* nextInput) {
+    void feedInput(const std::vector<double>& nextInput) {
         Matrix newInput = Matrix(HIDDEN_LAYER_INPUT_SIZE, 1, nextInput);
-        delete[] input.matrix;
-
         input = newInput;
         updateSums();
     }
@@ -204,7 +199,7 @@ struct OuterLayer {
         }
 
         for (size_t i = 0; i < bias.size; i++) {
-            bias.matrix[i]   = dist(gen);
+            bias.matrix[i]    = dist(gen);
         }
     }
 
@@ -242,7 +237,6 @@ struct OuterLayer {
             dldw2.matrix[i] *= (double) (2.0 / (double) weights.size) * (double) NEURONS_OUTER_LAYER;
         }
 
-        delete[] dldb2.matrix;
         dldb2 = hadamardProduct(subtractMatrices(activatedValues, prediction), applyDerivativeSigmoidWeightedSum(weightedSums));
 
         for (size_t i = 0; i < dldb2.size; i++) {
@@ -257,7 +251,6 @@ struct OuterLayer {
         }
 
         weights = subtractMatrices(weights, tempOne); 
-        delete[] tempOne.matrix;
 
         Matrix tempTwo = Matrix(dldb2.rows, dldb2.columns);
         for (size_t i = 0; i < dldb2.size; i++) {
@@ -265,20 +258,23 @@ struct OuterLayer {
         }
 
         bias = subtractMatrices(bias, tempTwo);
-        delete[] tempTwo.matrix;
     }
 
     void updateSums() {
-        delete[] weightedSums.matrix;
-        weightedSums    = matrixMultiplication(weights, input);
-        weightedSums    = addMatrices(weightedSums, bias);
 
-        delete[] activatedValues.matrix;
+        //for (size_t i = 0; i < weights.size; i++) {
+           // std::cerr << "Before: " << weights.matrix[i] << std::endl;
+        //}
+        weightedSums    = matrixMultiplication(weights, input);
+        //for (size_t i = 0; i < weights.size; i++) {
+            //std::cerr << "After: " << weights.matrix[i] << std::endl;
+        //}
+
+        weightedSums    = addMatrices(weightedSums, bias);
         activatedValues = applySigmoidToWeightedSumMatrix(weightedSums);
     }
 
     void feedInput(Matrix nextInput) {
-        delete[] input.matrix;
         input = nextInput;
         updateSums();
     }

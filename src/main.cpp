@@ -1,8 +1,7 @@
 #include "databaseParser.hpp"
 #include "neuralNetwork.hpp"
 
-
-double LossMSE(size_t correctDigit, double* predictions) {
+double LossMSE(size_t correctDigit, std::vector<double> predictions) {
     size_t expectedOutput[10] = {0};
     expectedOutput[correctDigit] = 1;
     
@@ -45,12 +44,16 @@ int main(void) {
 
         while (!trainingInfo.noImagesLeftTraining()) {
             x1 = trainingInfo.getNextImageTraining();
+            std::vector<double> x1Vector(x1, x1 + IMAGE_AREA);
 
             Matrix prediction = Matrix(10, 1);
             prediction.matrix[trainingInformation.digits[digitCount]] = 1;
 
-            hiddenLayer.feedInput(x1);
+            hiddenLayer.feedInput(x1Vector);
             outerLayer.feedInput(hiddenLayer.activatedValues);
+             // for (const double& val : outerLayer.input.matrix) {
+             //   std::cerr << "A1: " << val << std::endl;
+            //}
    
             outerLayer.updateGradients();
             hiddenLayer.updateGradients();
@@ -85,11 +88,12 @@ int main(void) {
     size_t timesRan = 0;
     while (!testingInfo.noImagesLeftTesting()) {
         t1 = testingInfo.getNextImageTesting();
+        std::vector<double> t1Vector(t1, t1 + IMAGE_AREA);
 
         Matrix prediction = Matrix(10, 1);
         prediction.matrix[testingInformation.digits[digitCount]] = 1;
 
-        hiddenLayer.feedInput(t1);        
+        hiddenLayer.feedInput(t1Vector);        
         outerLayer.feedInput(hiddenLayer.activatedValues);
 
         size_t predictedDigit = getPredictedDigit(outerLayer.activatedValues);
