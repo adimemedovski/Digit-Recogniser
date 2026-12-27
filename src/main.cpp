@@ -1,6 +1,7 @@
 #include "databaseParser.hpp"
 #include "neuralNetwork.hpp"
 
+
 double LossMSE(size_t correctDigit, double* predictions) {
     size_t expectedOutput[10] = {0};
     expectedOutput[correctDigit] = 1;
@@ -28,53 +29,61 @@ size_t getPredictedDigit(Matrix predictions) {
 }
     
 int main(void) {
-    ImageHeader imageHeader = ImageHeader();
-    ImageInformation trainingInformation = ImageInformation("trainingData/train-labels-idx1-ubyte");
-
-
-    double* x1;
     HiddenLayer hiddenLayer = HiddenLayer();
     OuterLayer outerLayer = OuterLayer();
-    size_t digitCount = 0;
-    double loss;
     
     /*
         The training loop.
     */
-    while (!noImagesLeftTraining()) {
-        x1 = getNextImageTraining("trainingData/train-images-idx3-ubyte");
+    for (size_t i = 0; i < NUMBER_OF_EPOCHS; i++) {
+        TrainingInformation trainingInfo = TrainingInformation("trainingData/train-images-idx3-ubyte");
+        double* x1;
+        ImageHeader imageHeader = ImageHeader();
+        ImageInformation trainingInformation = ImageInformation("trainingData/train-labels-idx1-ubyte");
+        size_t digitCount = 0;
+        double loss;
 
-        Matrix prediction = Matrix(10, 1);
-        prediction.matrix[trainingInformation.digits[digitCount]] = 1;
+        while (!trainingInfo.noImagesLeftTraining()) {
+            x1 = trainingInfo.getNextImageTraining();
 
-        hiddenLayer.feedInput(x1);
-        outerLayer.feedInput(hiddenLayer.activatedValues);
+            Matrix prediction = Matrix(10, 1);
+            prediction.matrix[trainingInformation.digits[digitCount]] = 1;
+
+            hiddenLayer.feedInput(x1);
+            outerLayer.feedInput(hiddenLayer.activatedValues);
    
-        outerLayer.updateGradients();
-        hiddenLayer.updateGradients();
+            outerLayer.updateGradients();
+            hiddenLayer.updateGradients();
 
-        outerLayer.backPropagation(prediction, hiddenLayer.activatedValues);
-        hiddenLayer.backPropagation(prediction, outerLayer.weights, outerLayer.activatedValues, outerLayer.weightedSums, outerLayer .dldb2);
+            outerLayer.backPropagation(prediction, hiddenLayer.activatedValues);
+            hiddenLayer.backPropagation(prediction, outerLayer.weights, outerLayer.activatedValues, outerLayer.weightedSums, outerLayer .dldb2);
 
-        outerLayer.updateSums();
-        hiddenLayer.updateSums();
+            outerLayer.updateSums();
+            hiddenLayer.updateSums();
 
-        loss = LossMSE(trainingInformation.digits[digitCount], outerLayer.activatedValues.matrix); 
+            loss = LossMSE(trainingInformation.digits[digitCount], outerLayer.activatedValues.matrix); 
 
-        digitCount++;
-        std::cerr << "Loss: " << loss << std::endl;
+            digitCount++;
+            std::cerr << "Loss: " << loss << std::endl;
+
+            delete[] prediction.matrix;
+            
+        }
+
+        
     }
 
     /*
         The testing loop.
     */
     ImageInformation testingInformation = ImageInformation("trainingData/t10k-labels.idx1-ubyte", true);
+    TestingInformation testingInfo = TestingInformation("trainingData/t10k-images.idx3-ubyte");
     double* t1;
-    digitCount = 0;
+    size_t digitCount = 0;
     size_t correctPredictions = 0;
     size_t timesRan = 0;
-    while (!noImagesLeftTesting()) {
-        t1 = getNextImageTesting("trainingData/t10k-images.idx3-ubyte");
+    while (!testingInfo.noImagesLeftTesting()) {
+        t1 = testingInfo.getNextImageTesting();
 
         Matrix prediction = Matrix(10, 1);
         prediction.matrix[testingInformation.digits[digitCount]] = 1;

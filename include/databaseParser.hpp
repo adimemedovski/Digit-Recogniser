@@ -6,6 +6,7 @@
 #include <cerrno>
 
 constexpr size_t MAX_PIXEL_INTENSITY = 255;
+constexpr size_t IMAGE_AREA = 784;
 
 struct ImageHeader {
     uint32_t magicNumber;
@@ -101,8 +102,102 @@ struct ImageInformation {
     }
 };
 
-double* getNextImageTraining(const char* filePath);
-double* getNextImageTesting(const char* filePath);
+struct TrainingInformation {
+    size_t CURRENT_POS_TRAINING = 16;
+    size_t TOTAL_IMAGES_TRAINING = 60000;
+    size_t IMAGES_READ_TRAINING = 0;
+    const char* filePath;
 
-bool noImagesLeftTraining();
-bool noImagesLeftTesting();
+    TrainingInformation(const char* filePath) {
+        this -> filePath = filePath;
+    }
+    
+
+    bool noImagesLeftTraining() {
+        if (IMAGES_READ_TRAINING >= TOTAL_IMAGES_TRAINING) {
+            std::cerr << "Error: No images left to train on." << std::endl;
+            return true;
+        }
+
+        return false;
+    }
+
+    double* getNextImageTraining() {
+        if (noImagesLeftTraining()) {
+            return nullptr;        
+        }
+
+        uint8_t* image = new uint8_t[IMAGE_AREA];
+
+        std::ifstream file(filePath, std::ios::binary);
+
+        if (!file) {
+            std::cerr << "Failed to open file while in getNextImage()" << std::endl;
+        }
+
+        file.seekg(CURRENT_POS_TRAINING, std::ios::beg);
+
+        file.read(reinterpret_cast<char*>(image), 784);     
+
+        CURRENT_POS_TRAINING += IMAGE_AREA;
+        IMAGES_READ_TRAINING += 1;
+
+        double* result = new double[IMAGE_AREA];
+
+        for (size_t i = 0; i < 784; i++) {
+            result[i] = static_cast<float>(image[i]) / 255.0f;
+        }
+
+        return result;
+    }
+};
+
+struct TestingInformation {
+    size_t CURRENT_POS_TESTING = 16;
+    size_t TOTAL_IMAGES_TESTING = 10000;
+    size_t IMAGES_READ_TESTING = 0;
+    const char* filePath;
+
+    TestingInformation(const char* filePath) {
+        this -> filePath = filePath;
+    }
+
+    bool noImagesLeftTesting() {
+        if (IMAGES_READ_TESTING >= TOTAL_IMAGES_TESTING) {
+            std::cerr << "Error: No images left to test." << std::endl;
+            return true;
+        }
+
+        return false;
+    }
+
+    double* getNextImageTesting() {
+        if (noImagesLeftTesting()) {
+            return nullptr;        
+        }
+
+        uint8_t* image = new uint8_t[IMAGE_AREA];
+
+        std::ifstream file(filePath, std::ios::binary);
+
+        if (!file) {
+            std::cerr << "Failed to open file while in getNextImage()" << std::endl;
+        }
+
+        file.seekg(CURRENT_POS_TESTING, std::ios::beg);
+
+        file.read(reinterpret_cast<char*>(image), 784);     
+
+        CURRENT_POS_TESTING += IMAGE_AREA;
+        IMAGES_READ_TESTING += 1;
+
+        double* result = new double[IMAGE_AREA];
+
+        for (size_t i = 0; i < 784; i++) {
+            result[i] = static_cast<float>(image[i]) / 255.0f;
+        }
+
+        return result;
+    }
+};
+
