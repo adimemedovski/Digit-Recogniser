@@ -1,109 +1,124 @@
-#include "databaseParser.hpp"
+#include <raylib.h>
 #include "neuralNetwork.hpp"
+#include <fstream>
+#include <iostream>
 
-double LossMSE(size_t correctDigit, std::vector<double> predictions) {
-    size_t expectedOutput[10] = {0};
-    expectedOutput[correctDigit] = 1;
-    
-    double loss = 0;
 
-    for (size_t i = 0; i < 10; i++) {
-        loss += std::pow(expectedOutput[i] - predictions[i], 2);
+void renderCanvas(std::vector<double> canvas) {
+    for (int i = 0; i < 784; i++) {
+        int row = i / 28;
+        int col = i % 28;
+
+        int x = col * 20;
+        int y = row * 20;
+
+        uint8_t intensity = canvas[i];
+
+        Color colour = {
+            intensity,
+            intensity,
+            intensity,
+            255
+        };
+
+        DrawRectangle(x, y, 20, 20, colour);
     }
-
-    return (double) loss / (double) 10.0f;
 }
 
-size_t getPredictedDigit(Matrix predictions) {
-    double max = predictions.matrix[0];
-    size_t digit;
-    for (size_t i = 0; i < predictions.size; i++) {
-        if (predictions.matrix[i] > max) {
-            max = predictions.matrix[i];
-            digit = i;
+std::vector<double> normalise(std::vector<double> canvas) {
+    std::vector<double> result(canvas.size(), 0.0f);
+    for (size_t i = 0; i < canvas.size(); i++) {
+        result[i] = (double) canvas[i] / (double) 255.0f;
+    }
+
+    return result;
+}
+
+size_t getMaxIndex(m::Matrix activatedValues) {
+    double max = activatedValues.matrix[0];
+    size_t result = 0;
+
+    for (size_t i = 0; i < activatedValues.size; i++) {
+        if (activatedValues.matrix[i] > max) {
+            result = i;
+            max = activatedValues.matrix[i];
         }
     }
 
-    return digit;
+    return result;
 }
-    
+
+void handleUserInput(std::vector<double>* canvas) {
+    if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)) {
+        int x = GetMouseX();
+        int y = GetMouseY();
+
+        if (x >= 0 && x <= 560 && y >=0 && y <= 560) {
+            int col = x / 20;
+            int row = y / 20;
+
+            int index = row * 28 + col;
+
+            canvas -> at(index) = 255.0;
+        }
+    }
+}
+
 int main(void) {
-    HiddenLayer hiddenLayer = HiddenLayer();
-    OuterLayer outerLayer = OuterLayer();
+    std::ifstream file("model.bin", std::ios::binary);
+
+    std::vector<double> W1(10 * 784, 0.0f);
+    std::vector<double> B1(10 * 1, 0.0f);
+    std::vector<double> W2(10 * 10, 0.0f);
+    std::vector<double> B2(10 * 1, 0.0f);
+
+    file.read(
+        reinterpret_cast<char*>(W1.data()),
+        sizeof(double) * W1.size()
+    );
+
+    file.read(
+        reinterpret_cast<char*>(B1.data()),
+        sizeof(double) * B1.size()
+    );
+
+    file.read(
+        reinterpret_cast<char*>(W2.data()),
+        sizeof(double) * W2.size()
+    );
+
+    file.read(
+        reinterpret_cast<char*>(B2.data()),
+        sizeof(double) * B2.size()
+    );
+
+    HiddenLayer hiddenLayer  = HiddenLayer(W1, B1);
+    OuterLayer  outerLayer   = OuterLayer (W2, B2);
+
+    InitWindow(560, 560, "Digit Recogniser");
+    SetTargetFPS(60);
+
+    std::vector<double> canvas(28 * 28, 0.0f);
+
+    while (!WindowShouldClose()) {
+        BeginDrawing();
+
+        ClearBackground(BLACK);
+        handleUserInput(&canvas);
+        renderCanvas(canvas);
+
+        if (IsKeyPressed(KEY_ENTER)) {
+            break;
+        }
+
+        EndDrawing();
+    }
     
-    /*
-        The training loop.
-    */
-    for (size_t i = 0; i < NUMBER_OF_EPOCHS; i++) {
-        TrainingInformation trainingInfo = TrainingInformation("trainingData/train-images-idx3-ubyte");
-        double* x1;
-        ImageHeader imageHeader = ImageHeader();
-        ImageInformation trainingInformation = ImageInformation("trainingData/train-labels-idx1-ubyte");
-        size_t digitCount = 0;
-        double loss;
+    std::vector<double> image = normalise(canvas);
 
-        while (!trainingInfo.noImagesLeftTraining()) {
-            x1 = trainingInfo.getNextImageTraining();
-            std::vector<double> x1Vector(x1, x1 + IMAGE_AREA);
+    hiddenLayer.feedInput(image);
+    outerLayer.feedInput(hiddenLayer.activatedValues);
 
-            Matrix prediction = Matrix(10, 1);
-            prediction.matrix[trainingInformation.digits[digitCount]] = 1;
 
-            hiddenLayer.feedInput(x1Vector);
-            outerLayer.feedInput(hiddenLayer.activatedValues);
-             // for (const double& val : outerLayer.input.matrix) {
-             //   std::cerr << "A1: " << val << std::endl;
-            //}
-   
-            outerLayer.updateGradients();
-            hiddenLayer.updateGradients();
-
-            outerLayer.backPropagation(prediction, hiddenLayer.activatedValues);
-            hiddenLayer.backPropagation(prediction, outerLayer.weights, outerLayer.activatedValues, outerLayer.weightedSums, outerLayer .dldb2);
-
-            outerLayer.updateSums();
-            hiddenLayer.updateSums();
-
-            loss = LossMSE(trainingInformation.digits[digitCount], outerLayer.activatedValues.matrix); 
-
-            digitCount++;
-            std::cerr << "Loss: " << loss << std::endl;
-
-            delete[] x1;    
-        }
-
-        delete[] trainingInformation.digitsRaw;
-        delete[] trainingInformation.digits;
-        
-    }
-
-    /*
-        The testing loop.
-    */
-    ImageInformation testingInformation = ImageInformation("trainingData/t10k-labels.idx1-ubyte", true);
-    TestingInformation testingInfo = TestingInformation("trainingData/t10k-images.idx3-ubyte");
-    double* t1;
-    size_t digitCount = 0;
-    size_t correctPredictions = 0;
-    size_t timesRan = 0;
-    while (!testingInfo.noImagesLeftTesting()) {
-        t1 = testingInfo.getNextImageTesting();
-        std::vector<double> t1Vector(t1, t1 + IMAGE_AREA);
-
-        Matrix prediction = Matrix(10, 1);
-        prediction.matrix[testingInformation.digits[digitCount]] = 1;
-
-        hiddenLayer.feedInput(t1Vector);        
-        outerLayer.feedInput(hiddenLayer.activatedValues);
-
-        size_t predictedDigit = getPredictedDigit(outerLayer.activatedValues);
-
-        if (predictedDigit == testingInformation.digits[digitCount]) {
-            correctPredictions++;
-        }
-
-        digitCount++;
-    }
-
-    std::cerr << "Accuracy: " << (double) correctPredictions / (double) 10000 << std::endl;
+    std::cout << "This digit is: " << getMaxIndex(outerLayer.activatedValues) << std::endl;
 }

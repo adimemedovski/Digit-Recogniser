@@ -19,9 +19,6 @@ struct ImageHeader {
     }
 
     void initImageHeader() {
-        /*
-            This file is failing to open for some reason.
-        */
         std::ifstream file("trainingData/train-images-idx3-ubyte", std::ios::binary);
 
         if (!file) {
@@ -62,6 +59,11 @@ struct ImageHeader {
 struct ImageInformation {
     uint8_t* digitsRaw;      
     size_t* digits;
+
+    ~ImageInformation() {
+        delete[] digitsRaw;
+        delete[] digits;
+    }
     
     ImageInformation(const char* trainLabelsFilePath) {
         digitsRaw = new uint8_t[60000 * 784];
