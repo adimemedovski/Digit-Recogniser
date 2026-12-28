@@ -8,7 +8,7 @@ constexpr size_t NEURONS_OUTER_LAYER     = 10;
 constexpr size_t HIDDEN_LAYER_INPUT_SIZE = 784;
 constexpr size_t OUTER_LAYER_INPUT_SIZE  = 10;
 constexpr double LEARNING_RATE           = 0.05;
-constexpr size_t NUMBER_OF_EPOCHS        = 1;
+constexpr size_t NUMBER_OF_EPOCHS        = 20;
 
 
 struct HiddenLayer {

@@ -69,10 +69,10 @@ void trainingLoop(HiddenLayer* hiddenLayer, OuterLayer* outerLayer) {
         ImageHeader imageHeader              = ImageHeader();
         size_t digitCount                    = 0;
         double* x1;
-        double loss;
 
         int step = 0;
-
+        double loss = 0;
+        
         while (!trainingInfo.noImagesLeftTraining()) {
             x1 = trainingInfo.getNextImageTraining();
             std::vector<double> x1Vector(x1, x1 + IMAGE_AREA);
@@ -92,15 +92,16 @@ void trainingLoop(HiddenLayer* hiddenLayer, OuterLayer* outerLayer) {
             outerLayer  -> updateSums();
             hiddenLayer -> updateSums();
 
-            loss = LossMSE(trainingInformation.digits[digitCount], outerLayer -> activatedValues.matrix); 
+            loss += LossMSE(trainingInformation.digits[digitCount], outerLayer -> activatedValues.matrix); 
 
             digitCount++;
-            std::cerr << "Loss: " << loss << std::endl;
 
             delete[] x1;    
 
             step++;
         }
+
+        std::cerr << "Loss: " << (double) loss / (double) 60000 << std::endl;
     }
     
 }
