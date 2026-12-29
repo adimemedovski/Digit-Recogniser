@@ -31,99 +31,7 @@ size_t getPredictedDigit(Matrix predictions) {
     return digit;
 }
 
-void testingLoop(HiddenLayer *hiddenLayer, OuterLayer *outerLayer) {
-    ImageInformation testingInformation = ImageInformation  ("trainingData/t10k-labels.idx1-ubyte", true);
-    TestingInformation testingInfo      = TestingInformation("trainingData/t10k-images.idx3-ubyte");
-    size_t digitCount                   = 0;
-    size_t correctPredictions           = 0;
-    size_t timesRan                     = 0;
-    double* t1;
-    while (!testingInfo.noImagesLeftTesting()) {
-        t1 = testingInfo.getNextImageTesting();
-        std::vector<double> t1Vector(t1, t1 + IMAGE_AREA);
-
-        Matrix prediction = Matrix(10, 1);
-        prediction.matrix[testingInformation.digits[digitCount]] = 1;
-
-        hiddenLayer -> feedInput(t1Vector);        
-        outerLayer -> feedInput(hiddenLayer -> activatedValues);
-
-        size_t predictedDigit = getPredictedDigit(outerLayer -> activatedValues);
-
-        if (predictedDigit == testingInformation.digits[digitCount]) {
-            correctPredictions++;
-        }
-
-        delete[] t1;
-        digitCount++;
-    }
-
-    std::cerr << "Accuracy: " << (double) correctPredictions / (double) 10000 << std::endl;
-    
-}
-
-void trainingLoop(HiddenLayer* hiddenLayer, OuterLayer* outerLayer) {
-    for (size_t i = 0; i < NUMBER_OF_EPOCHS; i++) {
-        TrainingInformation trainingInfo     = TrainingInformation("trainingData/train-images-idx3-ubyte");
-        ImageInformation trainingInformation = ImageInformation("trainingData/train-labels-idx1-ubyte");
-        ImageHeader imageHeader              = ImageHeader();
-        size_t digitCount                    = 0;
-        double* x1;
-
-        int step = 0;
-        double loss = 0;
-        
-        while (!trainingInfo.noImagesLeftTraining()) {
-            x1 = trainingInfo.getNextImageTraining();
-            std::vector<double> x1Vector(x1, x1 + IMAGE_AREA);
-
-            Matrix prediction = Matrix(10, 1);
-            prediction.matrix[trainingInformation.digits[digitCount]] = 1;
-
-            hiddenLayer -> feedInput(x1Vector);
-            outerLayer  -> feedInput(hiddenLayer -> activatedValues);
-   
-            outerLayer  -> backPropagation(prediction, hiddenLayer -> activatedValues);
-            hiddenLayer -> backPropagation(prediction, outerLayer -> weights, outerLayer -> activatedValues, outerLayer -> weightedSums, outerLayer -> dldb2);
-
-            outerLayer  -> updateGradients();
-            hiddenLayer -> updateGradients();
-
-            outerLayer  -> updateSums();
-            hiddenLayer -> updateSums();
-
-            loss += LossMSE(trainingInformation.digits[digitCount], outerLayer -> activatedValues.matrix); 
-
-            digitCount++;
-
-            delete[] x1;    
-
-            step++;
-        }
-
-        std::cerr << "Loss: " << (double) loss / (double) 60000 << std::endl;
-    }
-    
-}
-
-void log_memory(int step) {
-    std::ifstream status("/proc/self/status");
-    std::string line, rss, hwm;
-
-    while (std::getline(status, line)) {
-        if (line.rfind("VmRSS:", 0) == 0) rss = line;
-        if (line.rfind("VmHWM:", 0) == 0) hwm = line;
-    }
-
-    std::cout << "Step: " << step << " | " << rss << " | " << hwm << std::endl;
-}
-    
-int main(void) {
-    HiddenLayer hiddenLayer = HiddenLayer();
-    OuterLayer outerLayer   = OuterLayer();
-    
-    trainingLoop(&hiddenLayer, &outerLayer);
-
+void serialiseModel(HiddenLayer hiddenLayer, OuterLayer outerLayer) {
     std::ofstream file("model.bin", std::ios::binary);
 
     /*
@@ -159,4 +67,108 @@ int main(void) {
     );
 
     file.close();
+    
+}
+
+void testingLoop(HiddenLayer *hiddenLayer, OuterLayer *outerLayer) {
+    ImageInformation testingInformation = ImageInformation  ("trainingData/t10k-labels.idx1-ubyte", true);
+    TestingInformation testingInfo      = TestingInformation("trainingData/t10k-images.idx3-ubyte");
+    size_t digitCount                   = 0;
+    size_t correctPredictions           = 0;
+    size_t timesRan                     = 0;
+    double* t1;
+
+    while (!testingInfo.noImagesLeftTesting()) {
+        t1 = testingInfo.getNextImageTesting();
+        std::vector<double> t1Vector(t1, t1 + IMAGE_AREA);
+
+        Matrix prediction = Matrix(10, 1);
+        prediction.matrix[testingInformation.digits[digitCount]] = 1;
+
+        hiddenLayer -> feedInput(t1Vector);        
+        outerLayer -> feedInput(hiddenLayer -> activatedValues);
+
+        size_t predictedDigit = getPredictedDigit(outerLayer -> activatedValues);
+
+        if (predictedDigit == testingInformation.digits[digitCount]) {
+            correctPredictions++;
+        }
+
+        delete[] t1;
+        digitCount++;
+    }
+
+    std::cerr << "Accuracy: " << (double) correctPredictions / (double) 10000 << std::endl;
+    
+}
+
+void trainingLoop(HiddenLayer* hiddenLayer, OuterLayer* outerLayer) {
+    ImageHeader imageHeader              = ImageHeader();
+    ImageInformation trainingInformation = ImageInformation("trainingData/train-labels-idx1-ubyte");
+    TrainingInformation trainingInfo = TrainingInformation("trainingData/train-images-idx3-ubyte");
+
+    for (size_t i = 0; i < NUMBER_OF_EPOCHS; i++) {
+        size_t digitCount                    = 0;
+        double* x1;
+
+        trainingInfo.CURRENT_POS_TRAINING = 16;
+        trainingInfo.IMAGES_READ_TRAINING = 0;
+                
+        int step = 0;
+        double loss = 0;
+        
+        while (!trainingInfo.noImagesLeftTraining()) {
+            x1 = trainingInfo.getNextImageTraining();
+            std::vector<double> x1Vector(x1, x1 + IMAGE_AREA);
+
+            Matrix prediction = Matrix(10, 1);
+            prediction.matrix[trainingInformation.digits[digitCount]] = 1;
+
+            hiddenLayer -> feedInput(x1Vector);
+            outerLayer  -> feedInput(hiddenLayer -> activatedValues);
+   
+            outerLayer  -> backPropagation(prediction, hiddenLayer -> activatedValues);
+            hiddenLayer -> backPropagation(prediction, outerLayer -> weights, outerLayer -> activatedValues, outerLayer -> weightedSums, outerLayer -> dldb2);
+
+            outerLayer  -> updateGradients();
+            hiddenLayer -> updateGradients();
+
+            outerLayer  -> updateSums();
+            hiddenLayer -> updateSums();
+
+            loss += LossMSE(trainingInformation.digits[digitCount], outerLayer -> activatedValues.matrix); 
+
+            digitCount++;
+
+            delete[] x1;    
+
+            step++;
+        }
+
+        std::cerr << "Loss: " << (double) loss / (double) 60000 << std::endl;
+    }
+
+    serialiseModel(*hiddenLayer, *outerLayer);
+    
+}
+
+void log_memory(int step) {
+    std::ifstream status("/proc/self/status");
+    std::string line, rss, hwm;
+
+    while (std::getline(status, line)) {
+        if (line.rfind("VmRSS:", 0) == 0) rss = line;
+        if (line.rfind("VmHWM:", 0) == 0) hwm = line;
+    }
+
+    std::cout << "Step: " << step << " | " << rss << " | " << hwm << std::endl;
+}
+
+    
+int main(void) {
+    HiddenLayer hiddenLayer = HiddenLayer();
+    OuterLayer outerLayer   = OuterLayer();
+    
+    trainingLoop(&hiddenLayer, &outerLayer);
+    testingLoop(&hiddenLayer, &outerLayer);
 }

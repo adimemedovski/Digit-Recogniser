@@ -55,34 +55,34 @@ namespace m {
         }
     };
 
-    Matrix hadamardProduct(Matrix A, Matrix B);
+    Matrix hadamardProduct(const Matrix& A, const Matrix& B);
 
-    Matrix matrixMultiplication(Matrix A, Matrix B);
+    Matrix matrixMultiplication(const Matrix& A, const Matrix& B);
 
     double dotProduct(Vector A, Vector B);
 
     Matrix outerProduct(const Matrix& A, const Matrix& B);
 
-    Matrix addMatrices(Matrix A, Matrix B);
+    Matrix addMatrices(const Matrix& A, const Matrix& B);
 
-    Matrix subtractMatrices(Matrix A, Matrix B);
+    Matrix subtractMatrices(const Matrix& A, const Matrix& B);
 
-    Matrix transpose(Matrix A);
+    Matrix transpose(const Matrix& A);
 
-    std::vector<size_t> getEntry(Matrix A, size_t index);
+    std::vector<size_t> getEntry(const Matrix& A, size_t index);
 
     Matrix diagonal(Vector A);
 
-    Matrix applyReLUtoWeightedSumMatrix(Matrix A);
+    Matrix applyReLUtoWeightedSumMatrix(const Matrix& A);
 
-    Matrix applySigmoidToWeightedSumMatrix(Matrix A);
+    Matrix applySigmoidToWeightedSumMatrix(const Matrix& A);
 
     double sigmoidFunction(double x);
 
-    Matrix applyDerivativeSigmoidWeightedSum(Matrix A);
+    Matrix applyDerivativeSigmoidWeightedSum(const Matrix& A);
 
-    Matrix applyDerivativeReLUWeightedSum(Matrix A);
+    Matrix applyDerivativeReLUWeightedSum(const Matrix& A);
 
-    Matrix squareEntries(Matrix A);
+    Matrix squareEntries(const Matrix& A);
 }
 

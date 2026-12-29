@@ -6,7 +6,7 @@
 using namespace m;
 
 namespace m {
-    Matrix hadamardProduct(Matrix A, Matrix B) {
+    Matrix hadamardProduct(const Matrix& A, const Matrix& B) {
         assert(A.rows    == B.rows);
         assert(A.columns == B.columns);
 
@@ -23,7 +23,7 @@ namespace m {
         We need to test whether we can multiply a matrix with another
         matrix which is js really a vector.
     */
-    Matrix matrixMultiplication(Matrix A, Matrix B) {
+    Matrix matrixMultiplication(const Matrix& A, const Matrix& B) {
         assert(A.columns == B.rows);
 
         size_t resultRows    = A.rows;
@@ -78,7 +78,7 @@ namespace m {
         return result;
     }
 
-    Matrix addMatrices(Matrix A, Matrix B) {
+    Matrix addMatrices(const Matrix& A, const Matrix& B) {
         assert(A.rows    == B.rows);
         assert(A.columns == B.columns);
 
@@ -91,7 +91,7 @@ namespace m {
         return result;
     }
 
-    Matrix subtractMatrices(Matrix A, Matrix B) {
+    Matrix subtractMatrices(const Matrix& A, const Matrix& B) {
         assert(A.rows    == B.rows);
         assert(A.columns == B.columns);
 
@@ -117,7 +117,7 @@ namespace m {
         We also have to deal with freeing this memory later
         if we stick to this strategy.
     */
-    std::vector<size_t> getEntry(Matrix A, size_t index) {
+    std::vector<size_t> getEntry(const Matrix& A, size_t index) {
         std::vector<size_t> result(2, 0); 
 
         size_t row    = (index) /  A.columns;
@@ -129,7 +129,7 @@ namespace m {
         return result;
     }
 
-    Matrix transpose(Matrix A) {
+    Matrix transpose(const Matrix& A) {
         Matrix result = Matrix(A.columns, A.rows);
 
         for (size_t i = 0; i < A.size; i++) {
@@ -150,7 +150,7 @@ namespace m {
         return result;
     }
 
-    Matrix applyReLUtoWeightedSumMatrix(Matrix A) {
+    Matrix applyReLUtoWeightedSumMatrix(const Matrix& A) {
         Matrix result = Matrix(A.rows, A.columns);
     
         for (size_t i = 0; i < A.size; i++) {
@@ -164,7 +164,7 @@ namespace m {
         return result;
     }
 
-    Matrix applySigmoidToWeightedSumMatrix(Matrix A) {
+    Matrix applySigmoidToWeightedSumMatrix(const Matrix& A) {
         Matrix result = Matrix(A.size, 1);
 
         for (size_t i = 0; i < A.size; i++) {
@@ -178,7 +178,7 @@ namespace m {
         return (double) 1.0 / (1.0 + (double) std::exp(-x));    
     }
 
-    Matrix applyDerivativeSigmoidWeightedSum(Matrix A) {
+    Matrix applyDerivativeSigmoidWeightedSum(const Matrix& A) {
         Matrix result = Matrix(A.size, 1);
 
         for (size_t i = 0; i < A.size; i++) {
@@ -188,7 +188,7 @@ namespace m {
         return result;
     }
 
-    Matrix applyDerivativeReLUWeightedSum(Matrix A) {
+    Matrix applyDerivativeReLUWeightedSum(const Matrix& A) {
         Matrix result = Matrix(A.size, 1);
 
         for (size_t i = 0; i < A.size; i++) {
@@ -202,7 +202,7 @@ namespace m {
         return result;
     }
 
-    Matrix squareEntries(Matrix A) {
+    Matrix squareEntries(const Matrix& A) {
         Matrix result = Matrix(A.rows, A.columns);
 
         for (size_t i = 0; i < A.size; i++) {
