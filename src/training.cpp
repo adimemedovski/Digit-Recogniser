@@ -2,6 +2,7 @@
 #include "neuralNetwork.hpp"
 #include <fstream>
 #include <string>
+#include "augmentation.hpp"
 
 using namespace m;
 

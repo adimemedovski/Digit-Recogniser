@@ -3,7 +3,6 @@
 #include <fstream>
 #include <iostream>
 
-
 void renderCanvas(std::vector<double> canvas) {
     for (int i = 0; i < 784; i++) {
         int row = i / 28;
@@ -50,12 +49,11 @@ size_t getMaxIndex(m::Matrix activatedValues) {
 
 void handleUserInput(std::vector<double>* canvas) {
     if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)) {
-        int x = GetMouseX();
-        int y = GetMouseY();
-
-        if (x >= 0 && x <= 560 && y >=0 && y <= 560) {
-            int col = x / 20;
-            int row = y / 20;
+        int mx = GetMouseX();
+        int my = GetMouseY();
+        if (mx >= 0 && mx <= 560 && my >=0 && my <= 560) {
+            int col = mx / 20;
+            int row = my / 20;
 
             int index = row * 28 + col;
 
@@ -64,13 +62,14 @@ void handleUserInput(std::vector<double>* canvas) {
     }
 }
 
+
 int main(void) {
     std::ifstream file("model.bin", std::ios::binary);
 
     std::vector<double> W1(10 * 784, 0.0f);
-    std::vector<double> B1(10 * 1, 0.0f);
-    std::vector<double> W2(10 * 10, 0.0f);
-    std::vector<double> B2(10 * 1, 0.0f);
+    std::vector<double> B1(10 * 1  , 0.0f);
+    std::vector<double> W2(10 * 10 , 0.0f);
+    std::vector<double> B2(10 * 1  , 0.0f);
 
     file.read(
         reinterpret_cast<char*>(W1.data()),
@@ -118,7 +117,6 @@ int main(void) {
 
     hiddenLayer.feedInput(image);
     outerLayer.feedInput(hiddenLayer.activatedValues);
-
 
     std::cout << "This digit is: " << getMaxIndex(outerLayer.activatedValues) << std::endl;
 }

@@ -8,7 +8,7 @@ constexpr size_t NEURONS_OUTER_LAYER     = 10;
 constexpr size_t HIDDEN_LAYER_INPUT_SIZE = 784;
 constexpr size_t OUTER_LAYER_INPUT_SIZE  = 10;
 constexpr double LEARNING_RATE           = 0.05;
-constexpr size_t NUMBER_OF_EPOCHS        = 10;
+constexpr size_t NUMBER_OF_EPOCHS        = 50;
 
 
 struct HiddenLayer {
@@ -219,6 +219,7 @@ struct OuterLayer {
         }
 
         weights = m::subtractMatrices(weights, tempOne); 
+
 
         m::Matrix tempTwo = m::Matrix(dldb2.rows, dldb2.columns);
         for (size_t i = 0; i < dldb2.size; i++) {
