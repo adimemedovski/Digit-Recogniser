@@ -8,7 +8,7 @@ constexpr size_t NEURONS_OUTER_LAYER     = 10;
 constexpr size_t HIDDEN_LAYER_INPUT_SIZE = 784;
 constexpr size_t OUTER_LAYER_INPUT_SIZE  = 10;
 constexpr double LEARNING_RATE           = 0.05;
-constexpr size_t NUMBER_OF_EPOCHS        = 50;
+constexpr size_t NUMBER_OF_EPOCHS        = 30;
 
 
 struct HiddenLayer {
@@ -131,13 +131,13 @@ struct OuterLayer {
     std::mt19937 gen;
     std::uniform_real_distribution<float> dist;
 
-    m::Matrix input;            // 10 x 1  
-    m::Matrix weights;          // 10 x 10 
-    m::Matrix bias;             // 10 x 1
-    m::Matrix weightedSums;     // 10 x 1
-    m::Matrix activatedValues;  // 10 x 1
-    m::Matrix dldw2;            // 10 x 10
-    m::Matrix dldb2;            // 10 x 1
+    m::Matrix   input;            // 10 x 1  
+    m::Matrix   weights;          // 10 x 10 
+    m::Matrix   bias;             // 10 x 1
+    m::Matrix   weightedSums;     // 10 x 1
+    m::Matrix   activatedValues;  // 10 x 1
+    m::Matrix   dldw2;            // 10 x 10
+    m::Matrix   dldb2;            // 10 x 1
     HiddenLayer hiddenLayer;  
 
     OuterLayer(std::vector<double> W2, std::vector<double> B2) {

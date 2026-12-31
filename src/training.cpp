@@ -1,10 +1,38 @@
 #include "databaseParser.hpp"
 #include "neuralNetwork.hpp"
 #include <fstream>
+#include <random>
 #include <string>
 #include "augmentation.hpp"
 
 using namespace m;
+
+// 0.0118515
+
+void randomlyAugmentData(double* image) {
+    static std::random_device rd;
+    static std::mt19937 gen(rd());
+    std::uniform_int_distribution<int> dist(5);
+
+    int choice = dist(gen);
+    if (choice < 0) {
+        choice = 0;
+    }
+
+    choice = choice % 2;
+
+    switch (choice) {
+        case (0):
+            horizontalTranslation(dist(gen), image);
+            break;
+        case (1):
+            verticalTranslation(dist(gen), image);
+            break;
+        case (2):
+            rotation(dist(gen) * 5, image);
+            break;
+    }
+}
 
 double LossMSE(size_t correctDigit, std::vector<double> predictions) {
     size_t expectedOutput[10]    = {0};
@@ -68,7 +96,6 @@ void serialiseModel(HiddenLayer hiddenLayer, OuterLayer outerLayer) {
     );
 
     file.close();
-    
 }
 
 void testingLoop(HiddenLayer *hiddenLayer, OuterLayer *outerLayer) {
@@ -110,8 +137,7 @@ void trainingLoop(HiddenLayer* hiddenLayer, OuterLayer* outerLayer) {
 
     for (size_t i = 0; i < NUMBER_OF_EPOCHS; i++) {
         size_t digitCount                    = 0;
-        double* x1;
-
+       
         trainingInfo.CURRENT_POS_TRAINING = 16;
         trainingInfo.IMAGES_READ_TRAINING = 0;
                 
@@ -119,7 +145,9 @@ void trainingLoop(HiddenLayer* hiddenLayer, OuterLayer* outerLayer) {
         double loss = 0;
         
         while (!trainingInfo.noImagesLeftTraining()) {
-            x1 = trainingInfo.getNextImageTraining();
+            double* x1 = trainingInfo.getNextImageTraining();
+            randomlyAugmentData(x1);
+
             std::vector<double> x1Vector(x1, x1 + IMAGE_AREA);
 
             Matrix prediction = Matrix(10, 1);

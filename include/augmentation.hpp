@@ -1,5 +1,6 @@
 #include <iostream>
 
+
 void horizontalTranslation(int hTranslation, double* image);
 
 void verticalTranslation(int vTranslation, double* image);

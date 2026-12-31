@@ -51,17 +51,16 @@ void handleUserInput(std::vector<double>* canvas) {
     if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)) {
         int mx = GetMouseX();
         int my = GetMouseY();
+
         if (mx >= 0 && mx <= 560 && my >=0 && my <= 560) {
             int col = mx / 20;
             int row = my / 20;
-
             int index = row * 28 + col;
 
             canvas -> at(index) = 255.0;
         }
     }
 }
-
 
 int main(void) {
     std::ifstream file("model.bin", std::ios::binary);
