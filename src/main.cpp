@@ -3,13 +3,17 @@
 #include <fstream>
 #include <iostream>
 
+constexpr size_t MULTIPLE = 30;
+constexpr size_t WINDOW_WIDTH = 28 * MULTIPLE;
+constexpr size_t WINDOW_HEIGHT = 28 * MULTIPLE; 
+
 void renderCanvas(std::vector<double> canvas) {
     for (int i = 0; i < 784; i++) {
         int row = i / 28;
         int col = i % 28;
 
-        int x = col * 20;
-        int y = row * 20;
+        int x = col * MULTIPLE;
+        int y = row * MULTIPLE;
 
         uint8_t intensity = canvas[i];
 
@@ -20,7 +24,7 @@ void renderCanvas(std::vector<double> canvas) {
             255
         };
 
-        DrawRectangle(x, y, 20, 20, colour);
+        DrawRectangle(x, y, MULTIPLE, MULTIPLE, colour);
     }
 }
 
@@ -52,9 +56,9 @@ void handleUserInput(std::vector<double>* canvas) {
         int mx = GetMouseX();
         int my = GetMouseY();
 
-        if (mx >= 0 && mx <= 560 && my >=0 && my <= 560) {
-            int col = mx / 20;
-            int row = my / 20;
+        if (mx >= 0 && mx <= WINDOW_WIDTH && my >=0 && my <= WINDOW_HEIGHT) {
+            int col = mx / MULTIPLE;
+            int row = my / MULTIPLE;
             int index = row * 28 + col;
 
             int topIndex         = (row + 1) * 28 + col;
@@ -67,15 +71,15 @@ void handleUserInput(std::vector<double>* canvas) {
             int rightIndex       = row * 28 + (col + 1);
             
 
-            canvas -> at(index) = 255.0;
-            canvas -> at(topIndex) = (double) 255.0 / 2.0;
-            canvas -> at(topLeftIndex) = (double) 255.0 / 4.0;
-            canvas -> at(topRightIndex) = (double) 255.0 / 4.0;
-            canvas -> at(leftIndex) = (double) 255.0 / 2.0;
-            canvas -> at(bottomLeftIndex) = (double) 255.0 / 4.0;
-            canvas -> at(bottomIndex) = (double) 255.0 / 2.0;
+            canvas -> at(index)            = 255.0;
+            canvas -> at(topIndex)         = (double) 255.0 / 2.0;
+            canvas -> at(topLeftIndex)     = (double) 255.0 / 4.0;
+            canvas -> at(topRightIndex)    = (double) 255.0 / 4.0;
+            canvas -> at(leftIndex)        = (double) 255.0 / 2.0;
+            canvas -> at(bottomLeftIndex)  = (double) 255.0 / 4.0;
+            canvas -> at(bottomIndex)      = (double) 255.0 / 2.0;
             canvas -> at(bottomRightIndex) = (double) 255.0 / 4.0;
-            canvas -> at(rightIndex) = (double) 255.0 / 2.0;
+            canvas -> at(rightIndex)       = (double) 255.0 / 2.0;
         }
     }
 }
@@ -111,11 +115,12 @@ int main(void) {
     HiddenLayer hiddenLayer  = HiddenLayer(W1, B1);
     OuterLayer  outerLayer   = OuterLayer (W2, B2);
 
-    InitWindow(560, 560, "Digit Recogniser");
+    InitWindow(WINDOW_WIDTH, WINDOW_HEIGHT, "Digit Recogniser");
     SetTargetFPS(60);
 
     std::vector<double> canvas(28 * 28, 0.0f);
 
+    size_t predictedDigit = 0;
     while (!WindowShouldClose()) {
         BeginDrawing();
 
@@ -124,16 +129,15 @@ int main(void) {
         renderCanvas(canvas);
 
         if (IsKeyPressed(KEY_ENTER)) {
-            break;
+            std::vector<double> image = normalise(canvas);
+            hiddenLayer.feedInput(image);
+            outerLayer.feedInput(hiddenLayer.activatedValues);
+            predictedDigit = getMaxIndex(outerLayer.activatedValues);
+            std::fill(canvas.begin(), canvas.end(), 0);
         }
+
+        DrawText(TextFormat("Predicted Digit: %i", predictedDigit), 50, WINDOW_HEIGHT - 40, 30, WHITE);
 
         EndDrawing();
     }
-    
-    std::vector<double> image = normalise(canvas);
-
-    hiddenLayer.feedInput(image);
-    outerLayer.feedInput(hiddenLayer.activatedValues);
-
-    std::cout << "This digit is: " << getMaxIndex(outerLayer.activatedValues) << std::endl;
 }
