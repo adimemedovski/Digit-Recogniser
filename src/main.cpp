@@ -57,7 +57,25 @@ void handleUserInput(std::vector<double>* canvas) {
             int row = my / 20;
             int index = row * 28 + col;
 
+            int topIndex         = (row + 1) * 28 + col;
+            int topLeftIndex     = (row + 1) * 28 + (col - 1); 
+            int topRightIndex    = (row + 1) * 28 + (col + 1); 
+            int leftIndex        = row * 28 + (col - 1); 
+            int bottomLeftIndex  = (row - 1) * 28 + (col - 1);
+            int bottomIndex      = (row - 1) * 28 + col;
+            int bottomRightIndex = (row - 1) * 28 + (col + 1);
+            int rightIndex       = row * 28 + (col + 1);
+            
+
             canvas -> at(index) = 255.0;
+            canvas -> at(topIndex) = (double) 255.0 / 2.0;
+            canvas -> at(topLeftIndex) = (double) 255.0 / 4.0;
+            canvas -> at(topRightIndex) = (double) 255.0 / 4.0;
+            canvas -> at(leftIndex) = (double) 255.0 / 2.0;
+            canvas -> at(bottomLeftIndex) = (double) 255.0 / 4.0;
+            canvas -> at(bottomIndex) = (double) 255.0 / 2.0;
+            canvas -> at(bottomRightIndex) = (double) 255.0 / 4.0;
+            canvas -> at(rightIndex) = (double) 255.0 / 2.0;
         }
     }
 }
