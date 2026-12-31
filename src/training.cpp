@@ -7,8 +7,6 @@
 
 using namespace m;
 
-// 0.0118515
-
 void randomlyAugmentData(double* image) {
     static std::random_device rd;
     static std::mt19937 gen(rd());
