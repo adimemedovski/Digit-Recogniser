@@ -1,3 +1,6 @@
+
+
+
 # Handwritten Digit Recogniser — Neural Network from Scratch in C++
 
 I built a neural network from scratch in C++ to recognise handwritten digits, achieving a peak accuracy of **93% on the MNIST test dataset**, without using any external machine learning libraries.
@@ -26,6 +29,7 @@ A short demonstration of the trained neural network
 recognising manually drawn digits in real time.
 
 
+https://github.com/user-attachments/assets/8efa73a2-1e8d-4a7c-8c2b-c201c28ace14
 
 
 ## Implementation
