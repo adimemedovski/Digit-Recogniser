@@ -26,7 +26,6 @@ A short demonstration of the trained neural network
 recognising manually drawn digits in real time.
 
 
-https://github.com/user-attachments/assets/b2eb5a0e-9cd6-49b3-977a-d37e6b30587a
 
 
 ## Implementation
