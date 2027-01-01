@@ -13,7 +13,7 @@
 
 This report is intended for those who wish to gain real mathematical and implementation based insight into how a program can learn to recognise digits.
 
-I cover things like from the mathematical derivations of formulas I utilised, to the actual software design of the project.
+I cover things from the mathematical derivations of formulas I utilised, to the actual software design of the project.
 
 \section{The Problem Scope}
 
@@ -42,66 +42,162 @@ These are the two datasets you need to mainly be concerned with for now -- the o
 
 \subsection{The Hidden Layer}
 
-Let $\bold{X}^{(1)}$ denote the hidden layer input vector, where $\bold{X} \in \mathbb{R}^{1 \times 784}$. 
+Let $X^{(1)}$ denote the hidden layer input vector, where $X \in \mathbb{R}^{784 \times 1}$. 
 
-Let $\bold{B}^{(1)}$ denote the hidden layer bias vector, where $\bold{B} \in \mathbb{R}^{10 \times 1}$
+Let $B^{(1)}$ denote the hidden layer bias vector, where $B \in \mathbb{R}^{10 \times 1}$
 
-Let $\bold{W}^{(1)}$ denote the hidden layer weight matrix, where each row $i$ in this matrix represents the $i^{th}$ neurons weight vector, and $\bold{W}^{(1)} \in \mathbb{R}^{10 \times 784}$.
+Let $W^{(1)}$ denote the hidden layer weight matrix, where each row $i$ in this matrix represents the $i^{th}$ neurons weight vector, and $W^{(1)} \in \mathbb{R}^{10 \times 784}$.
 
-Let $\bold{Z}^{(1)}$ denote the hidden layer weighted sum vector, where each row $i$ in this "matrix" represents the $i^{th}$ neurons weighted sum, and $\bold{Z}^{(1)} \in \mathbb{R}^{10 \times 1}$.
-
-We define $\bold{Z}^{(1)}$ as follows:
-$$\bold{Z}^{(1)} = \bold{W}^{(1)} \bold{X}^{(1)} + \bold{B}^{(1)}$$ 
-
-Let $\bold{A}^{(1)}$ denote the hidden layer activated value vector, where each row $i$ in this "matrix" represents the $i^{th}$ neurons activated value, and $\bold{A}^{(1)} \in \mathbb{R}^{10 \times 1}$.
-
-We define $\bold{A}^{(1)}$ as follows:
-$$\bold{A}^{(1)} = \omega(\bold{Z}^{(1)})$$
-
-where $\omega$ is the ReLU activation function for the hidden layer.
 
 \subsection{The Outer Layer}
 
-Let $\bold{X}^{(2)}$ denote the outer layer input vector, where $\bold{X}^{(2)} \in \mathbb{R}^{1 \times 10}$ and $\bold{X}^{(2)} = \bold{A}^{(1)}$.
+Let $X^{(2)}$ denote the outer layer input vector, where $X^{(2)} \in \mathbb{R}^{10 \times 1}$ and $X^{(2)} = A^{(1)}$.
 
-Let $\bold{B}^{(2)}$ denote the outer layer bias vector, where $\bold{B}^{(2)} \in \mathbb{R}^{10 \times 1}$
+Let $B^{(2)}$ denote the outer layer bias vector, where $B^{(2)} \in \mathbb{R}^{10 \times 1}$
 
-Let $\bold{W}^{(2)}$ denote the outer layer weight matrix, where each row $i$ in this matrix represents the $i^{th}$ neurons weight vector, and $\bold{W}^{(2)} \in \mathbb{R}^{10 \times 10}$.
+Let $W^{(2)}$ denote the outer layer weight matrix, where each row $i$ in this matrix represents the $i^{th}$ neurons weight vector, and $W^{(2)} \in \mathbb{R}^{10 \times 10}$.
 
-Let $\bold{Z}^{(2)}$ denote the outer layer weighted sum vector, where each row $i$ in this "matrix" represents the $i^{th}$ neurons weighted sum, and $\bold{Z}^{(2)} \in \mathbb{R}^{10 \times 1}$.
 
-We define $\bold{Z}^{(2)}$ as follows:
-$$\bold{Z}^{(2)} = \bold{W}^{(2)} \bold{A}^{(2)} + \bold{B}^{(2)}$$
+\subsection{Mathematical Formulation of Forward Propagation}
+Let $Z^{(1)}$ denote the hidden layer weighted sum vector, where each row $i$ in this "matrix" represents the $i^{th}$ neurons weighted sum, and $Z^{(1)} \in \mathbb{R}^{10 \times 1}$.
 
-Let $\bold{A}^{(2)}$ denote the outer layer activated value vector, where each row $i$ in this "matrix" represents the $i^{th}$ neurons activated value, and $\bold{A}^{(2)} \in \mathbb{R}^{10 \times 1}$.
+We define $Z^{(1)}$ as follows:
+$$Z^{(1)} = W^{(1)} X^{(1)} + B^{(1)}$$ 
 
-We define $\bold{A}^{(2)}$ as follows:
-$$\bold{A}^{(2)} = \theta(\bold{Z}^{(2)})$$
+Let $A^{(1)}$ denote the hidden layer activated value vector, where each row $i$ in this "matrix" represents the $i^{th}$ neurons activated value, and $A^{(1)} \in \mathbb{R}^{10 \times 1}$.
+
+We define $A^{(1)}$ as follows:
+$$A^{(1)} = \omega(Z^{(1)})$$
+
+where $\omega$ is the ReLU activation function for the hidden layer.
+
+Let $Z^{(2)}$ denote the outer layer weighted sum vector, where each row $i$ in this "matrix" represents the $i^{th}$ neurons weighted sum, and $Z^{(2)} \in \mathbb{R}^{10 \times 1}$.
+
+We define $Z^{(2)}$ as follows:
+$$Z^{(2)} = W^{(2)} A^{(2)} + B^{(2)}$$
+
+Let $A^{(2)}$ denote the outer layer activated value vector, where each row $i$ in this "matrix" represents the $i^{th}$ neurons activated value, and $A^{(2)} \in \mathbb{R}^{10 \times 1}$.
+
+We define $A^{(2)}$ as follows:
+$$A^{(2)} = \theta(Z^{(2)})$$
 
 where $\theta$ is the sigmoid activation function for the outer layer.
 
-\subsection{Derivation of the Derivatives for the Outer Layer}
+Let us introduce $L$ which represents the mean squared error loss function. We define $L$ as follows:
 
-$$\frac{\partial L}{\partial \bold{W}^{(2)}} = \frac{\partial L}{\partial \bold{A}^{(2)}}  \frac{\partial \bold{A}^{(2)}}{\partial \bold{Z}^{(2)}} \frac{\partial \bold{Z}^{(2)}}{\partial \bold{W}^{(2)}}$$
+$$
+L = \frac{1}{n}\sum_{i=1}^{n}(a_i^{(2)}-y_i)^2
+$$
 
-First we differentiate $L$ with respect to $\bold{A}^{(2)}$ yielding:
-$$\frac{\partial L}{\partial \bold{A}^{(2)}} = \frac{2}{n} (\bold{A}^{(2)} - \bold{Y})$$
+\subsection{Mathematical Formulation of Back Propagation}
 
-Finally, we differentiate $\bold{A}^{(2)}$ with respect to $\bold{W}^{(2)}$ yielding:
-$$\frac{\partial \bold{A}^{(2)}}{\partial \bold{W}^{(2)}} = \theta'(\bold{Z}^{(2)}) \otimes \bold{A}^{(1)}$$ 
+We introduced $L$ in the previous function, and it is pretty easy to see that it measures how "bad" our model is performing.
+Naturally, reducing $L$ would make our model more accurate. One way of achieving this is through gradient descent, which
+we define below in terms of our neural network:
 
-It is very important to consider the order of operations here, and we do so by taking into account what each derivative represents
-and how we can use each operation to meaningfully compute $\frac{\partial L}{\partial \bold{W}^{(2)}}$.
+$$
+W^{(2)} \leftarrow W^{(2)} -
+\eta \frac{\partial L}{\partial W^{(2)}}
+$$
 
-\subsection{Derivation of the Derivatives for the Hidden Layer}
+$$
+B^{(2)} \leftarrow B^{(2)} -
+\eta \frac{\partial L}{\partial B^{(2)}}
+$$
 
-\section{Outcomes and Limitations}
+$$
+W^{(1)} \leftarrow W^{(1)} -
+\eta \frac{\partial L}{\partial W^{(1)}}
+$$
+
+$$
+B^{(1)} \leftarrow B^{(1)} -
+\eta \frac{\partial L}{\partial B^{(1)}}
+$$
+
+where $\eta$ is the learning rate.
+
+We perform back propagation to compute the derivatives neccessary to perform gradient descent, which allows
+the model to achieve better parameters which consequently reduces the scalar quantity $L$.
+
+$$
+\frac{\partial L}{\partial W^{(2)}} =
+\left(
+\frac{\partial L}{\partial A^{(2)}}
+\odot \theta'(Z^{(2)})
+\right)\otimes A^{(1)}
+$$
+
+$$
+\frac{\partial L}{\partial B^{(2)}} =
+\frac{\partial L}{\partial A^{(2)}}
+\odot \theta'(Z^{(2)})
+$$
+
+$$
+\frac{\partial L}{\partial W^{(1)}} =
+\left[
+\left(
+(W^{(2)})^T
+\frac{\partial L}{\partial B^{(2)}}
+\right)
+\odot \omega'(Z^{(1)})
+\right]\otimes X
+$$
+
+$$
+\frac{\partial L}{\partial B^{(1)}} =
+\left(
+(W^{(2)})^T
+\frac{\partial L}{\partial B^{(2)}}
+\right)
+\odot \omega'(Z^{(1)})
+$$
+
+\section{Explanation of Some Software Design Decisions}
+I used C++ to implement this neural network, and I did so without the use of external machine learning libraries.
+
+The reason for doing so was to learn from first principles how a ML model can be constructed from an implementation-based perspective,
+and C++ is one of the best languages for that. It forces you to deal with low-level memory management, so you're in tune with why certain operations
+could reduce the overall performance of the program; the design of the architecture itself, so you develop a clear mental model of the neural network
+instead of treating it as a black box. Another key motivation for this approach also comes down to the fact that I love building things from the ground up,
+as it reveals key weaknesses in your understanding, as well as hidden but wrong assumptions you have about a specific problem.
+
+As for the architecture of the code base, most of it was inspired by the mathematical modelling displayed in the previous section. I created two structs
+depicting the hidden layer and the outer layer. Each struct contains the mathematical structures -- such as the weights matrix, bias matrix, etc -- needed for
+that layer in the neural network to function.
+
+The mathematical functionality -- such as the hadamard product, dot product, etc -- are contained in a separate header file, and were designed so that
+they can be used with any matrix type originating from my matrix struct definition.
+
+If you look at the hidden and outer layer structs, you may notice that I depict the input, bias, etc., as matrices instead of vectors. I did so to simplify
+the program, as from a practical perspective a vector is really just a matrix with one column.
 
 
-\section{Future Improvements}
+\section{Outcomes and Limitations, and Future Improvements}
+
+Overall, the model performs exceptionally well on the MNIST test database with the highest recorded accuracy being $93$ percent. However, when
+the model performed on the digits drawn by the little raylib program I created, the accuracy dropped to about $70$ percent. This large drop-off could
+be explained in the differences in the drawn digits. My program only implemented a soft brush stroke, which misses out on key details like a larger variation
+in the intensities of pixels, which contributes to a loss of data. The solution to this would be to close the gap on the differences in the images my
+drawing program produces with the images that the MNIST training dataset actually contains.
+
+Another limitation, specifically concerned with my neural network, is the hardcoded formulae for derivatives. The solution to this would be to implement
+something resembling autograd (automatic differentiation), which automatically computes derivatives for the neural network. This is something I will
+implement in my next project.
+
+Finally, my program did not utilise the GPU to speed up the training process. Consequently training on $50$ epochs can take about $10$ minutes which
+could be cut down significantly by utilising the GPU instead of the CPU. My next project will also aim to achieve this transition.
+
 
 
 \section{Conclusion}
+
+This project was a real challenge for me, as I have never worked with a neural network before, alongside the matrix calculus involved in its construction.
+
+I am very proud of what I've created here, and also grateful for the fact that I can actually see and understand how a model can simulate understanding/memory of real-world objects.
+
+For my next project, I want to create a model which can recognise the emotions that a person is displaying/feeling in live-time from a webcam.
 
 
 \end{document}
